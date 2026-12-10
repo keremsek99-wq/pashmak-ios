@@ -24,6 +24,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if model.nowruzSeason { nowruzCard }
                 board
                 if !model.dueReviews.isEmpty { reglazeCard }
                 nextCard
@@ -52,6 +53,29 @@ struct HomeView: View {
         .sheet(isPresented: $nameCard) { NameCardView() }
         .sheet(isPresented: $settings) { SettingsView() }
         .sheet(item: $letterSheet) { item in LetterSheet(char: item.char) }
+        .sheet(isPresented: $model.showNowruz) { NowruzView() }
+    }
+
+    private var nowruzCard: some View {
+        Button { model.showNowruz = true } label: {
+            HStack(spacing: 14) {
+                Text(Nowruz.greeting.text)
+                    .font(Face.persian(22, weight: 700))
+                    .foregroundStyle(Palette.primaryText)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Palette.saffron))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L.t("Nowruz is here", "Nevruz geldi"))
+                        .font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
+                    Text(L.t("Seven words with س, free for everyone", "س ile yedi kelime, herkese ücretsiz"))
+                        .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Palette.ink2)
+            }
+            .card(padding: 14)
+        }
+        .buttonStyle(.plain)
     }
 
     private var header: some View {

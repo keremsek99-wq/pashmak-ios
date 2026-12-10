@@ -17,13 +17,13 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --ba
 xcrun simctl install "$UDID" "$APP"
 
 shoot() {
-  local lang="$1" screen="$2" sessions="$3" name="$4"
+  local lang="$1" screen="$2" sessions="$3" name="$4" days="${5:-6}"
   local locale=en_US
   [ "$lang" = tr ] && locale=tr_TR
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" \
     -AppleLanguages "($lang)" -AppleLocale "$locale" \
-    -demoScreen "$screen" -demoSessions "$sessions" -demoName "Sara" >/dev/null
+    -demoScreen "$screen" -demoSessions "$sessions" -demoName "Sara" -demoDaysAgo "$days" -demoNowruz NO >/dev/null
   sleep 5
   xcrun simctl io "$UDID" screenshot "$OUT/${name}.png" >/dev/null
   echo "$name"
@@ -35,6 +35,15 @@ for LANG in en tr; do
   done
   shoot "$LANG" home 4 "${LANG}-home-free"
   shoot "$LANG" home 11 "${LANG}-home-unit4"
+done
+
+# Store screenshots: bright tiles (sessions done today), light mode.
+mkdir -p "$OUT/store"
+for LANG in en tr; do
+  for SCREEN in firstword card build meet line namecard nowruz; do
+    shoot "$LANG" "$SCREEN" 7 "store/${LANG}-${SCREEN}" 0
+  done
+  shoot "$LANG" home 7 "store/${LANG}-home" 0
 done
 
 xcrun simctl ui "$UDID" appearance dark

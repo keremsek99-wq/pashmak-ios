@@ -62,5 +62,8 @@ struct RootView: View {
         .background(Palette.background.ignoresSafeArea())
         .animation(.easeInOut(duration: 0.25), value: model.progress.onboardingDone)
         .animation(.easeInOut(duration: 0.25), value: stage)
+        .onOpenURL { url in
+            if url.host == "nowruz" { model.showNowruz = true }
+        }
     }
 }

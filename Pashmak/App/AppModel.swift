@@ -7,6 +7,15 @@ final class AppModel: ObservableObject {
     @Published var progress: LearnerProgress {
         didSet { save() }
     }
+    /// Set by the pashmak://nowruz link (the In-App Event opens it).
+    @Published var showNowruz = false
+
+    var nowruzSeason: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "demoNowruz") { return true }
+        #endif
+        return Nowruz.isSeason(Date())
+    }
 
     private let url: URL = {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

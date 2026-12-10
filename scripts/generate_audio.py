@@ -37,7 +37,7 @@ def read(name):
 
 
 def items():
-    curriculum = read("Curriculum.swift")
+    curriculum = read("Curriculum.swift") + read("Nowruz.swift")
     script = read("Script.swift")
     texts = re.findall(r'(?:Word|Line)\(\s*"([^"]+)"', curriculum)
     texts += re.findall(r'spoken:\s*"([^"]+)"', curriculum)

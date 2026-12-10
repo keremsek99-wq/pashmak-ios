@@ -15,11 +15,12 @@ enum Demo {
         progress.name = defaults.string(forKey: "demoName") ?? "Sara"
         progress.nameInPersian = NameSpelling.persian(for: progress.name)
         let sessions = defaults.integer(forKey: "demoSessions")
-        // Done a few days ago, so the first tiles are due and show as faded.
-        let start = Date().addingTimeInterval(-6 * 86_400)
+        // By default done a few days ago, so the first tiles are due and show as faded; -demoDaysAgo 0 keeps them bright.
+        let daysAgo = defaults.object(forKey: "demoDaysAgo") == nil ? 6 : defaults.integer(forKey: "demoDaysAgo")
+        let start = Date().addingTimeInterval(-Double(daysAgo) * 86_400)
         var done = 0
         while done < sessions, let next = progress.nextSession() {
-            progress.complete(next, now: start.addingTimeInterval(Double(done) * 3_600))
+            progress.complete(next, now: start.addingTimeInterval(-Double(sessions - done) * 3_600))
             done += 1
         }
         return progress
@@ -57,6 +58,7 @@ struct DemoRoot: View {
         case "namecard": NameCardView()
         case "settings": SettingsView()
         case "session": SessionView(plan: Curriculum.sessions(for: 1)[1]) {}
+        case "nowruz": NowruzView()
         default: HomeView()
         }
     }

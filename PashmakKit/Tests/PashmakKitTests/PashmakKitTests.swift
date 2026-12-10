@@ -211,6 +211,28 @@ final class ProgressTests: XCTestCase {
     }
 }
 
+final class NowruzTests: XCTestCase {
+    func testHaftSinStartsWithSin() {
+        XCTAssertEqual(Nowruz.haftSin.count, 7)
+        for word in Nowruz.haftSin {
+            XCTAssertEqual(Script.letterChars(of: word.text).first, Nowruz.letter, word.text)
+            XCTAssertNotNil(Pronunciation.of(word.text), word.text)
+        }
+        XCTAssertNotNil(Pronunciation.of(Nowruz.greeting.text))
+        XCTAssertNotNil(Pronunciation.of(Nowruz.newYear.text))
+    }
+
+    func testSeason() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        func day(_ m: Int, _ d: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: m, day: d, hour: 12))! }
+        XCTAssertTrue(Nowruz.isSeason(day(3, 21), calendar: cal))
+        XCTAssertTrue(Nowruz.isSeason(day(4, 2), calendar: cal))
+        XCTAssertFalse(Nowruz.isSeason(day(3, 1), calendar: cal))
+        XCTAssertFalse(Nowruz.isSeason(day(5, 1), calendar: cal))
+    }
+}
+
 final class NameSpellingTests: XCTestCase {
     func testCommonNames() {
         XCTAssertEqual(NameSpelling.persian(for: "Sara"), "سارا")

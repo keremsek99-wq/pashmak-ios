@@ -44,7 +44,7 @@ public enum Pronunciation {
         "بنی‌آدم اعضای یک پیکرند": "bani-ādam a'zā-ye yek peykarand"
     ]
 
-    public static func of(_ text: String) -> String? { latin[text] }
+    public static func of(_ text: String) -> String? { latin[text] ?? Nowruz.pronunciation[text] }
 }
 
 extension Script {
