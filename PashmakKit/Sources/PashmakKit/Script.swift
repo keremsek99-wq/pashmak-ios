@@ -122,16 +122,22 @@ public enum Script {
         char.unicodeScalars.allSatisfy { (0x064B...0x065F).contains($0.value) || $0.value == 0x0670 }
     }
 
+    /// The word's code points as single characters. Swift groups a letter with its vowel mark (کِ) and with a
+    /// following zero-width non-joiner (ی‌) into one Character, so the script is always walked scalar by scalar.
+    static func scalars(of word: String) -> [Character] {
+        word.unicodeScalars.map(Character.init)
+    }
+
     /// Persian letters of a word in reading order, without marks, spaces or joiners.
     public static func letterChars(of word: String) -> [Character] {
-        word.filter { byChar[$0] != nil }.map { $0 }
+        scalars(of: word).filter { byChar[$0] != nil }
     }
 
     /// Splits a word into tiles with their joins. A non-joining letter, a zero-width non-joiner and a space all end a connected group.
     public static func tiles(of word: String) -> [WordTile] {
         var chars: [Character] = []
         var breaks: [Bool] = []
-        for ch in word {
+        for ch in scalars(of: word) {
             if isMark(ch) { continue }
             if ch == zwnj || ch == " " {
                 if !breaks.isEmpty { breaks[breaks.count - 1] = true }

@@ -15,8 +15,8 @@ final class ScriptTests: XCTestCase {
             XCTAssertNotEqual(letter.char, "\u{0643}", "Arabic kaf")
         }
         let everything = Curriculum.units.flatMap { unit in unit.words.map(\.text) + [unit.line.text] }.joined()
-        XCTAssertFalse(everything.contains("\u{064A}"), "Arabic yeh in content")
-        XCTAssertFalse(everything.contains("\u{0643}"), "Arabic kaf in content")
+        XCTAssertFalse(everything.unicodeScalars.contains { $0.value == 0x064A }, "Arabic yeh in content")
+        XCTAssertFalse(everything.unicodeScalars.contains { $0.value == 0x0643 }, "Arabic kaf in content")
     }
 
     func testNonJoiners() {
@@ -46,6 +46,8 @@ final class ScriptTests: XCTestCase {
         XCTAssertEqual(tiles[1].form, .final)   // ی before the non-joiner
         XCTAssertTrue(tiles[1].breakAfter)
         XCTAssertEqual(tiles[2].form, .initial) // خ
+        // Swift joins ه and the non-joiner into one Character; the letters must still all be found.
+        XCTAssertEqual(Script.letterChars(of: "راه‌اند"), ["ر", "ا", "ه", "ا", "ن", "د"])
     }
 
     func testVowelMarksAreIgnored() {
