@@ -15,7 +15,7 @@ App record: Apple ID 6845438398, SKU `pashmak-ios-1`, bundle `com.keremsekerci.p
 - [x] Lifetime non-consumable (Apple ID 6845448837), 69.99 USD, four localizations.
 - [x] Review screenshot (paywall with prices) on yearly, monthly and lifetime. Yearly introductory offer confirmed: free for the first week, from 10.12.2026, no end date.
 - [x] Version 1.0: promotional text, description, keywords, support URL in four languages; copyright; 7 screenshots per language in the 6.3" slot; review notes; sign-in not required; automatic release after approval.
-- [ ] App Review contact: first name, last name, phone, email (Kerem).
+- [x] App Review contact: same as Kartuli's App Store Connect record.
 - [ ] Build selected (needs the TestFlight secrets and a green TestFlight run).
 - [ ] Products attached to the version, then Add for Review → Submit.
 
@@ -38,7 +38,7 @@ App record: Apple ID 6845438398, SKU `pashmak-ios-1`, bundle `com.keremsekerci.p
 - [x] Privacy label matches the code: Product Interaction, not linked, no tracking (`Pashmak/PrivacyInfo.xcprivacy`).
 - [x] No ad SDK, so no ATT prompt.
 - [x] Terms and Privacy links live: GitHub Pages from `docs/` on `main` switched on 10.12.2026; support, privacy and terms URLs open.
-- [ ] Support page contact: today only GitHub issues (needs a GitHub account). Add an e-mail address before submission to avoid a Guideline 1.5 note (Kerem picks the address).
+- [x] Support page contact: GitHub issues, the same setup Kartuli was approved with. No personal e-mail on the public page.
 - [x] Guideline 4.3: differences from Kartuli and Siang written into `AppStore/review-notes.md`.
 
 ## Store page
