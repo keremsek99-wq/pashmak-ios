@@ -24,6 +24,27 @@ struct PaywallView: View {
 
     private var showsTrial: Bool { plan == .yearly && store.trialEligible }
 
+    /// Debug screenshot mode shows the working USD prices, since a simulator launched from a script has no StoreKit file.
+    private var demo: Bool {
+        #if DEBUG
+        return Demo.screen != nil
+        #else
+        return false
+        #endif
+    }
+
+    private func price(_ p: Store.Plan) -> String {
+        guard demo else { return store.price(p, fallback: "…") }
+        switch p {
+        case .yearly: return "$39.99"
+        case .monthly: return "$7.99"
+        case .lifetime: return "$69.99"
+        }
+    }
+
+    private var perMonth: String? { demo ? "$3.33" : store.yearlyPerMonth }
+    private var saving: Int? { demo ? 58 : store.yearlySaving }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -48,7 +69,7 @@ struct PaywallView: View {
                         planRow(.monthly)
                         planRow(.lifetime)
                     }
-                    if store.phase == .unavailable {
+                    if store.phase == .unavailable && !demo {
                         Text(L.t("Plans could not load. Check your connection and try again.",
                                  "Planlar yüklenemedi. Bağlantını kontrol edip tekrar dene."))
                             .font(Face.ui(14, weight: .regular))
@@ -75,7 +96,7 @@ struct PaywallView: View {
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(store.products[plan] == nil || store.phase == .purchasing || store.hasPlus)
+                .disabled(!demo && (store.products[plan] == nil || store.phase == .purchasing || store.hasPlus))
                 Text(finePrint)
                     .font(Face.ui(12, weight: .regular))
                     .foregroundStyle(Palette.ink2)
@@ -107,8 +128,8 @@ struct PaywallView: View {
     }
 
     private var finePrint: String {
-        let yearly = store.price(.yearly, fallback: "…")
-        let monthly = store.price(.monthly, fallback: "…")
+        let yearly = price(.yearly)
+        let monthly = price(.monthly)
         switch plan {
         case .yearly where store.trialEligible:
             return L.t("Free for 7 days, then \(yearly) a year. Cancel in Settings at least 24 hours before day 7 and you pay nothing.",
@@ -168,15 +189,15 @@ struct PaywallView: View {
                     .foregroundStyle(on ? Palette.turquoise : Palette.ink2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title(p)).font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
-                    if p == .yearly, let perMonth = store.yearlyPerMonth {
+                    if p == .yearly, let perMonth {
                         Text(L.t("\(perMonth) a month", "Aylık \(perMonth)"))
                             .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
                     }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(store.price(p, fallback: "…")).font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
-                    if p == .yearly, let saving = store.yearlySaving {
+                    Text(price(p)).font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
+                    if p == .yearly, let saving {
                         Text(L.t("SAVE \(saving)%", "%\(saving) TASARRUF"))
                             .font(Face.ui(11, weight: .heavy))
                             .foregroundStyle(Palette.primaryText)
