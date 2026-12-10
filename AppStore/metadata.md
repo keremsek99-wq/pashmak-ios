@@ -18,11 +18,15 @@ Nothing here is submitted. Submission needs Kerem's explicit approval.
 
 | Product ID | Type | Reference name | Working price (Varsayım) | Notes |
 |---|---|---|---|---|
-| `com.keremsekerci.pashmak.yearly` | Auto-renewable, 1 year | Pashmak Plus Yearly | 39.99 USD | Introductory offer: free, 1 week. Family Sharing on |
-| `com.keremsekerci.pashmak.monthly` | Auto-renewable, 1 month | Pashmak Plus Monthly | 7.99 USD | No offer. Family Sharing on |
-| `com.keremsekerci.pashmak.lifetime` | Non-consumable | Pashmak Lifetime | 69.99 USD | Family Sharing on |
+| `com.keremsekerci.pashmak.yearly` | Auto-renewable, 1 year | Pashmak Plus Yearly | 39.99 USD | Introductory offer: free, 1 week. Family Sharing off (see below) |
+| `com.keremsekerci.pashmak.monthly` | Auto-renewable, 1 month | Pashmak Plus Monthly | 7.99 USD | No offer. Family Sharing off (see below) |
+| `com.keremsekerci.pashmak.lifetime` | Non-consumable | Pashmak Lifetime | 69.99 USD | Family Sharing off (see below) |
 
-Subscription group: **Pashmak Plus** (yearly level 1, monthly level 2). Review screenshot for each product: the paywall.
+Subscription group: **Pashmak Plus** (yearly level 1, monthly level 2). Review screenshot for each product: the paywall (`shots/en-paywall.png` on the `shots/latest` branch, 1206×2622).
+
+Family Sharing is off on all three products. Apple does not let it be switched off again once on, so it is Kerem's call; turning it on later is possible.
+
+Screenshots: the required App Store Connect slot is now iPhone 6.1"/6.3" (1206×2622). `AppStore/screenshots/resize_63.py` makes that set from the 6.9" files.
 
 | Locale | Group display name | Yearly / Monthly name | Lifetime name | Description (all three) |
 |---|---|---|---|---|

@@ -4,6 +4,21 @@ From `studio-hq/playbooks/release-checklist.md`, filled on 10.12.2026. Submissio
 
 Legend: [x] done · [ ] open (owner in brackets)
 
+## App Store Connect state (10.12.2026)
+
+App record: Apple ID 6845438398, SKU `pashmak-ios-1`, bundle `com.keremsekerci.pashmak`.
+
+- [x] App Information in en-US, de-DE, tr, ru: name, subtitle, categories Education / Reference, content rights, age rating 4+.
+- [x] Pricing: free; available in 174 of 175 storefronts (China mainland off).
+- [x] App Privacy published: Product Interaction, not linked, no tracking; privacy URL set for all four languages.
+- [x] Subscription group Pashmak Plus with display names in four languages; yearly (level 1, 39.99 USD, 7-day free trial) and monthly (level 2, 7.99 USD), each with four localizations.
+- [x] Lifetime non-consumable (Apple ID 6845448837), 69.99 USD, four localizations.
+- [ ] Review screenshot (paywall) on yearly, monthly and lifetime (yearly upload was processing when the browser link dropped; check it).
+- [x] Version 1.0: promotional text, description, keywords, support URL in four languages; copyright; 7 screenshots per language in the 6.3" slot; review notes; sign-in not required; automatic release after approval.
+- [ ] App Review contact: first name, last name, phone, email (Kerem).
+- [ ] Build selected (needs the TestFlight secrets and a green TestFlight run).
+- [ ] Products attached to the version, then Add for Review → Submit.
+
 ## Product
 
 - [x] Analytics SDK in place with the core events: `first_word_read`, `paywall_view`, `trial_start` / `purchase`, `session_complete`, `unit_complete`, `reglaze_done`, `name_card_made`, `nowruz_view`. Day-1/day-7 return comes from TelemetryDeck's own session signals.
@@ -28,7 +43,7 @@ Legend: [x] done · [ ] open (owner in brackets)
 ## Store page
 
 - [x] Name and subtitle keyword-led in four languages (`AppStore/listing.json`); App Store name clash checked in G0, trademark pre-search in portfolio (legal approval needed before any filing).
-- [ ] Screenshots from the current build: generated from the simulator (`AppStore/screenshots/`); regenerate after the last content change.
+- [x] Screenshots from the current build: generated from the simulator (`AppStore/screenshots/`), uploaded in the 6.3" slot via `AppStore/screenshots/resize_63.py`. Regenerate if content changes before submission.
 - [x] Localizations: en-US, de-DE, tr, ru.
 - [ ] Country prices decided (Kerem). Working prices are a Varsayım: 39.99 USD/year, 7.99 USD/month, 69.99 USD lifetime.
 
