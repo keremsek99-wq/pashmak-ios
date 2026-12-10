@@ -13,7 +13,7 @@ App record: Apple ID 6845438398, SKU `pashmak-ios-1`, bundle `com.keremsekerci.p
 - [x] App Privacy published: Product Interaction, not linked, no tracking; privacy URL set for all four languages.
 - [x] Subscription group Pashmak Plus with display names in four languages; yearly (level 1, 39.99 USD, 7-day free trial) and monthly (level 2, 7.99 USD), each with four localizations.
 - [x] Lifetime non-consumable (Apple ID 6845448837), 69.99 USD, four localizations.
-- [ ] Review screenshot (paywall) on yearly, monthly and lifetime (yearly upload was processing when the browser link dropped; check it).
+- [x] Review screenshot (paywall with prices) on yearly, monthly and lifetime. Yearly introductory offer confirmed: free for the first week, from 10.12.2026, no end date.
 - [x] Version 1.0: promotional text, description, keywords, support URL in four languages; copyright; 7 screenshots per language in the 6.3" slot; review notes; sign-in not required; automatic release after approval.
 - [ ] App Review contact: first name, last name, phone, email (Kerem).
 - [ ] Build selected (needs the TestFlight secrets and a green TestFlight run).
@@ -37,7 +37,8 @@ App record: Apple ID 6845438398, SKU `pashmak-ios-1`, bundle `com.keremsekerci.p
 - [x] Store text tells the truth about the voices: "AI-generated", "not recordings of people", in all four languages and in Settings.
 - [x] Privacy label matches the code: Product Interaction, not linked, no tracking (`Pashmak/PrivacyInfo.xcprivacy`).
 - [x] No ad SDK, so no ATT prompt.
-- [ ] Terms and Privacy links live: GitHub Pages from `docs/` on `main` must be switched on (Kerem), then each URL opened once.
+- [x] Terms and Privacy links live: GitHub Pages from `docs/` on `main` switched on 10.12.2026; support, privacy and terms URLs open.
+- [ ] Support page contact: today only GitHub issues (needs a GitHub account). Add an e-mail address before submission to avoid a Guideline 1.5 note (Kerem picks the address).
 - [x] Guideline 4.3: differences from Kartuli and Siang written into `AppStore/review-notes.md`.
 
 ## Store page
