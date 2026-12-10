@@ -6,6 +6,8 @@ import PashmakKit
 /// in a fixed state, so scripts/screenshots.sh can capture every screen on a simulator.
 enum Demo {
     static var screen: String? { UserDefaults.standard.string(forKey: "demoScreen") }
+    /// -demoPlus YES shows Home as a Plus member would see it.
+    static var plus: Bool { UserDefaults.standard.bool(forKey: "demoPlus") }
 
     static func progress() -> LearnerProgress {
         let defaults = UserDefaults.standard
@@ -48,7 +50,7 @@ struct DemoRoot: View {
         case "paywall": PaywallView(context: .onboarding) {}
         case "meet": MeetLetterStep(char: "پ", known: Curriculum.knownLetters(throughUnit: 4).union(["خ", "گ"])) {}
         case "pick": PickLetterStep(target: "پ", known: Curriculum.knownLetters(throughUnit: 5)) { _ in }
-        case "build": BuildWordStep(word: Curriculum.units[1].words[0], known: Curriculum.knownLetters(throughUnit: 2)) {}
+        case "build": BuildWordStep(word: Curriculum.units[1].words[0], known: Curriculum.knownLetters(throughUnit: 2), startPlaced: 2) {}
         case "read": ReadWordStep(word: Curriculum.units[1].words[1], unit: 2, known: Curriculum.knownLetters(throughUnit: 2),
                                   isReview: false, position: (2, 5)) { _ in }
         case "card": ReadWordStep(word: khane, unit: 5, known: Curriculum.knownLetters(throughUnit: 5),

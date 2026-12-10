@@ -1,0 +1,261 @@
+# App Store listing: Pashmak 1.0.0
+
+Text to paste into App Store Connect. Source of truth is `AppStore/listing.json`; `python3 scripts/check_listing.py` checks the limits.
+Nothing here is submitted. Submission needs Kerem's explicit approval.
+
+## Shared fields
+
+- Support URL: https://keremsek99-wq.github.io/pashmak-ios/
+- Privacy Policy URL: https://keremsek99-wq.github.io/pashmak-ios/privacy
+- Terms (EULA): Apple standard EULA, plus https://keremsek99-wq.github.io/pashmak-ios/terms (linked in every description)
+- Category: primary Education, secondary Reference
+- Copyright: 2026 + the developer account name as it appears in App Store Connect
+- Age rating: answer the questionnaire truthfully; every content question is None/No. Expected result 4+.
+- App Privacy: Usage Data → Product Interaction; not linked to the user; not used for tracking; purpose App Functionality → no, Analytics → yes. Nothing else collected.
+- Price: free download with in-app purchases.
+
+## In-app purchases (create before the first submission)
+
+| Product ID | Type | Reference name | Working price (Varsayım) | Notes |
+|---|---|---|---|---|
+| `com.keremsekerci.pashmak.yearly` | Auto-renewable, 1 year | Pashmak Plus Yearly | 39.99 USD | Introductory offer: free, 1 week. Family Sharing on |
+| `com.keremsekerci.pashmak.monthly` | Auto-renewable, 1 month | Pashmak Plus Monthly | 7.99 USD | No offer. Family Sharing on |
+| `com.keremsekerci.pashmak.lifetime` | Non-consumable | Pashmak Lifetime | 69.99 USD | Family Sharing on |
+
+Subscription group: **Pashmak Plus** (yearly level 1, monthly level 2). Review screenshot for each product: the paywall.
+
+| Locale | Group display name | Yearly / Monthly name | Lifetime name | Description (all three) |
+|---|---|---|---|---|
+| en-US | Pashmak Plus | Pashmak Plus | Pashmak Lifetime | Units 3 to 8: every letter and word |
+| de-DE | Pashmak Plus | Pashmak Plus | Pashmak für immer | Lektion 3–8: alle Buchstaben und Wörter |
+| tr | Pashmak Plus | Pashmak Plus | Pashmak Ömür Boyu | Ünite 3–8: tüm harfler ve kelimeler |
+| ru | Pashmak Plus | Pashmak Plus | Pashmak навсегда | Разделы 3–8: все буквы и слова |
+
+Country prices: start from the USD prices above with Apple's automatic equalization; a per-country decision (TR, RU storefronts) is Kerem's (release checklist item).
+
+## English (U.S.) — primary · `en-US`
+
+**Name (25/30)**  
+`Pashmak · Persian & Farsi`
+
+**Subtitle (27/30)**  
+`Learn to read, tile by tile`
+
+**Promotional text (152/170)**  
+Read your first Persian word in one minute. Then all 32 letters, joined tile by tile, with written and spoken Persian side by side. No streaks to break.
+
+**Keywords (94/100)**  
+`alphabet,letters,script,iran,iranian,language,beginners,words,writing,vocabulary,nowruz,tehran`
+
+**Description (2009/4000)**
+
+```
+Persian looks like one unbroken line until someone shows you where it breaks. بابا is two pairs of letters, and you can read it in your first minute.
+
+Pashmak teaches you to read Persian (Farsi) from zero, in sessions of three to five minutes.
+
+WHAT YOU LEARN
+• All 32 letters, in the order that opens the most real words first. After unit 2 you can read 853 of the 20,000 most frequent Persian words.
+• Every letter in its forms (alone, start, middle, end), and the eight letters that never join on their left
+• 91 everyday words for family, travel, love and poetry
+• Written and spoken Persian side by side: books write خانه, Tehran says خونه
+• Eight real sentences, one at the end of each unit, ending with a line by Saadi
+
+HOW A SESSION WORKS
+• Meet two letters and their shapes
+• Find them among look-alikes: ب پ ت ث differ only in their dots
+• Build words tile by tile, right to left
+• Read each word in your head first, then tap Show sound
+• Letters you learned come back at the start of the next session
+
+NO STREAKS
+Every letter you learn becomes a glazed tile in your courtyard. When a tile is due for review it fades a little, and two minutes of re-glazing brings it back. Miss a day and nothing breaks.
+
+YOUR NAME IN PERSIAN
+Type your name, see it in Persian letters, and share it as a card.
+
+FREE TO START
+Units 1 and 2 (8 letters, 20 words) are free. Pashmak Plus opens units 3 to 8: yearly with a 7-day free trial, monthly, or a one-time lifetime purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage them in your Apple ID settings.
+
+THE VOICES
+Words and sentences are read by two AI-generated Persian voices (neural text-to-speech). They are not recordings of people.
+
+PRIVATE
+No account and no ads. Your progress stays on your iPhone. Anonymous usage statistics help us improve the lessons.
+
+Terms of Use: https://keremsek99-wq.github.io/pashmak-ios/terms
+Privacy Policy: https://keremsek99-wq.github.io/pashmak-ios/privacy
+```
+
+## German · `de-DE`
+
+**Name (26/30)**  
+`Pashmak · Persisch & Farsi`
+
+**Subtitle (30/30)**  
+`Persische Schrift lesen lernen`
+
+**Promotional text (165/170)**  
+Lies dein erstes persisches Wort in einer Minute. Dann alle 32 Buchstaben, Kachel für Kachel verbunden, Schrift- und Alltagssprache nebeneinander. Ohne Serien-Druck.
+
+**Keywords (95/100)**  
+`alphabet,buchstaben,iran,sprache,anfänger,wörter,vokabeln,schreiben,nowruz,teheran,kurs,lektion`
+
+**Description (2402/4000)**
+
+```
+Persisch sieht aus wie eine einzige durchgehende Linie, bis dir jemand zeigt, wo sie abbricht. بابا besteht aus zwei Buchstabenpaaren, und du kannst es in deiner ersten Minute lesen.
+
+Pashmak bringt dir bei, Persisch (Farsi) von null an zu lesen, in Einheiten von drei bis fünf Minuten.
+
+WAS DU LERNST
+• Alle 32 Buchstaben, in der Reihenfolge, die am schnellsten echte Wörter öffnet. Nach Lektion 2 kannst du 853 der 20.000 häufigsten persischen Wörter lesen.
+• Jeden Buchstaben in seinen Formen (allein, am Anfang, in der Mitte, am Ende) und die acht Buchstaben, die sich nie nach links verbinden
+• 91 Alltagswörter rund um Familie, Reisen, Liebe und Poesie
+• Schrift- und Umgangssprache nebeneinander: Bücher schreiben خانه, in Teheran sagt man خونه
+• Acht echte Sätze, einen am Ende jeder Lektion, zuletzt eine Zeile von Saadi
+
+SO LÄUFT EINE EINHEIT AB
+• Lerne zwei Buchstaben und ihre Formen kennen
+• Finde sie zwischen ähnlichen Zeichen: ب پ ت ث unterscheiden sich nur durch ihre Punkte
+• Baue Wörter Kachel für Kachel, von rechts nach links
+• Lies jedes Wort erst im Kopf, dann tippe auf „Show sound“
+• Gelernte Buchstaben kommen am Anfang der nächsten Einheit wieder
+
+KEINE SERIEN
+Jeder gelernte Buchstabe wird zu einer glasierten Kachel in deinem Innenhof. Ist eine Kachel zur Wiederholung fällig, verblasst sie ein wenig; zwei Minuten Nachglasieren bringen sie zurück. Lässt du einen Tag aus, geht nichts kaputt.
+
+DEIN NAME AUF PERSISCH
+Gib deinen Namen ein, sieh ihn in persischen Buchstaben und teile ihn als Karte.
+
+KOSTENLOS STARTEN
+Lektion 1 und 2 (8 Buchstaben, 20 Wörter) sind kostenlos. Pashmak Plus öffnet Lektion 3 bis 8: jährlich mit 7 Tagen kostenlosem Test, monatlich oder als einmaliger Kauf auf Lebenszeit. Abonnements verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums gekündigt werden. Verwalten kannst du sie in den Einstellungen deiner Apple-ID.
+
+DIE STIMMEN
+Wörter und Sätze werden von zwei KI-generierten persischen Stimmen gesprochen (neuronale Sprachsynthese). Es sind keine Aufnahmen von Menschen.
+
+PRIVAT
+Kein Konto, keine Werbung. Dein Fortschritt bleibt auf deinem iPhone. Anonyme Nutzungsstatistiken helfen uns, die Lektionen zu verbessern.
+
+Die App-Oberfläche ist auf Englisch.
+
+Nutzungsbedingungen: https://keremsek99-wq.github.io/pashmak-ios/terms
+Datenschutz: https://keremsek99-wq.github.io/pashmak-ios/privacy
+```
+
+## Turkish · `tr`
+
+**Name (22/30)**  
+`Pashmak · Farsça Öğren`
+
+**Subtitle (24/30)**  
+`Fars alfabesi, karo karo`
+
+**Promotional text (142/170)**  
+İlk Farsça kelimeni bir dakikada oku. Sonra 32 harfin hepsini, karo karo birleştirerek; yazı ve konuşma Farsçası yan yana. Bozulacak seri yok.
+
+**Keywords (94/100)**  
+`farsi,alfabe,harfler,okuma,yazma,kelimeler,iran,dil,başlangıç,nevruz,tahran,ders,kelime,sözlük`
+
+**Description (2012/4000)**
+
+```
+Farsça, biri nerede koptuğunu gösterene kadar kesintisiz tek bir çizgi gibi görünür. بابا iki harf çiftinden oluşur ve onu ilk dakikanda okuyabilirsin.
+
+Pashmak sana Farsça okumayı sıfırdan, üç ila beş dakikalık oturumlarla öğretir.
+
+NE ÖĞRENİRSİN
+• 32 harfin hepsini, en çok gerçek kelimeyi en önce açan sırayla. 2. ünitenin sonunda en sık kullanılan 20.000 Farsça kelimeden 853'ünü okuyabilirsin.
+• Her harfi biçimleriyle (tek, başta, ortada, sonda) ve soluna hiç bağlanmayan sekiz harfi
+• Aile, seyahat, aşk ve şiir üzerine 91 günlük kelime; Türkçeyle ortak olanlar (kitap, dost, pazar, çay) ayrıca gösterilir
+• Yazı ve konuşma Farsçası yan yana: kitaplar خانه yazar, Tahran خونه der
+• Sekiz gerçek cümle, her ünitenin sonunda bir tane; sonuncusu Sadi'den bir dize
+
+BİR OTURUM NASIL GEÇER
+• İki harfle ve biçimleriyle tanış
+• Onları benzerlerinin arasında bul: ب پ ت ث yalnızca noktalarıyla ayrılır
+• Kelimeleri karo karo, sağdan sola kur
+• Her kelimeyi önce içinden oku, sonra Okunuşu göster'e dokun
+• Öğrendiğin harfler bir sonraki oturumun başında geri gelir
+
+SERİ YOK
+Öğrendiğin her harf avlunda sırlı bir karoya dönüşür. Tekrar zamanı gelen karo biraz solar; iki dakikalık tekrar onu yeniden parlatır. Bir gün kaçırırsan hiçbir şey bozulmaz.
+
+ADIN FARSÇA
+Adını yaz, Farsça harflerle gör ve kart olarak paylaş.
+
+ÜCRETSİZ BAŞLA
+1. ve 2. üniteler (8 harf, 20 kelime) ücretsiz. Pashmak Plus 3–8. üniteleri açar: 7 gün ücretsiz denemeli yıllık, aylık ya da tek seferlik ömür boyu. Abonelikler, mevcut dönemin bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir. Apple Kimliği ayarlarından yönetebilirsin.
+
+SESLER
+Kelimeler ve cümleler yapay zekâyla üretilmiş iki Farsça sesle okunur (nöral metin okuma). İnsan kaydı değildir.
+
+GİZLİ
+Hesap yok, reklam yok. İlerlemen iPhone'unda kalır. Anonim kullanım istatistikleri dersleri geliştirmemize yardım eder.
+
+Kullanım Koşulları: https://keremsek99-wq.github.io/pashmak-ios/terms
+Gizlilik Politikası: https://keremsek99-wq.github.io/pashmak-ios/privacy
+```
+
+## Russian · `ru`
+
+**Name (28/30)**  
+`Pashmak · Персидский и фарси`
+
+**Subtitle (27/30)**  
+`Персидский алфавит и чтение`
+
+**Promotional text (148/170)**  
+Прочитайте первое персидское слово за минуту. Затем все 32 буквы, соединяя их плитка за плиткой, с письменной и разговорной формой рядом. Без серий.
+
+**Keywords (91/100)**  
+`учить,язык,буквы,письмо,слова,иран,тегеран,новруз,уроки,для начинающих,словарь,письменность`
+
+**Description (2244/4000)**
+
+```
+Персидский текст кажется одной сплошной линией, пока кто-нибудь не покажет, где она прерывается. بابا — это две пары букв, и вы прочитаете это слово в первую же минуту.
+
+Pashmak учит читать по-персидски (фарси) с нуля, занятиями по три–пять минут.
+
+ЧТО ВЫ ИЗУЧИТЕ
+• Все 32 буквы в порядке, который быстрее всего открывает настоящие слова. После второго раздела вы сможете прочитать 853 из 20 000 самых частотных персидских слов.
+• Каждую букву во всех формах (отдельно, в начале, в середине, в конце) и восемь букв, которые никогда не соединяются с буквой слева
+• 91 слово на каждый день: семья, путешествия, любовь и поэзия
+• Письменный и разговорный персидский рядом: в книгах пишут خانه, в Тегеране говорят خونه
+• Восемь настоящих фраз, по одной в конце каждого раздела, последняя — строка Саади
+
+КАК ПРОХОДИТ ЗАНЯТИЕ
+• Познакомьтесь с двумя буквами и их формами
+• Найдите их среди похожих: ب پ ت ث различаются только точками
+• Собирайте слова плитка за плиткой, справа налево
+• Сначала прочитайте слово про себя, затем нажмите «Show sound»
+• Выученные буквы возвращаются в начале следующего занятия
+
+БЕЗ СЕРИЙ
+Каждая выученная буква становится глазурованной плиткой в вашем дворике. Когда плитку пора повторить, она немного тускнеет, а две минуты повторения возвращают ей блеск. Пропустили день — ничего не сломалось.
+
+ВАШЕ ИМЯ ПО-ПЕРСИДСКИ
+Введите имя, посмотрите, как оно пишется персидскими буквами, и поделитесь открыткой.
+
+НАЧНИТЕ БЕСПЛАТНО
+Разделы 1 и 2 (8 букв, 20 слов) бесплатны. Pashmak Plus открывает разделы 3–8: годовая подписка с 7-дневным бесплатным периодом, месячная подписка или разовая покупка навсегда. Подписка продлевается автоматически, если её не отменить не позднее чем за 24 часа до конца текущего периода. Управлять подписками можно в настройках Apple ID.
+
+ГОЛОСА
+Слова и фразы озвучены двумя персидскими голосами, созданными ИИ (нейронный синтез речи). Это не записи людей.
+
+КОНФИДЕНЦИАЛЬНОСТЬ
+Без аккаунта и рекламы. Ваш прогресс хранится на iPhone. Анонимная статистика использования помогает нам улучшать уроки.
+
+Интерфейс приложения на английском языке.
+
+Условия использования: https://keremsek99-wq.github.io/pashmak-ios/terms
+Политика конфиденциальности: https://keremsek99-wq.github.io/pashmak-ios/privacy
+```
+
+## Notes
+
+- Every description says the voices are AI-generated. The THE VOICES paragraph is only true once the Azure clips are in the build; if a build ships without clips, remove that paragraph and the promise of sound.
+- The interface is English and Turkish. The German and Russian descriptions say the interface is English.
+- Words already in the name or subtitle are not repeated in keywords; Apple indexes them from there.
+- Not used anywhere: competitor names, the studio's other apps, "native speaker" or "recorded" claims, "Ottoman".

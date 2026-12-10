@@ -77,7 +77,9 @@ struct NowruzView: View {
                     .font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .card()
     }
 
@@ -93,16 +95,16 @@ struct NowruzView: View {
                 }
             }
             Spacer()
-            Button {
-                speaker.say(word.text)
-            } label: {
-                Text(word.text)
-                    .font(Face.persian(30, weight: 700))
-                    .foregroundStyle(Palette.ink)
+            Text(word.text)
+                .font(Face.persian(30, weight: 700))
+                .foregroundStyle(Palette.ink)
+                .accessibilityLabel(Pronunciation.of(word.text) ?? word.text)
+            if speaker.hasClip(for: word.text) {
+                Button { speaker.say(word.text) } label: {
+                    Image(systemName: "speaker.wave.2.fill").foregroundStyle(Palette.turquoise).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(L.t("Hear it", "Dinle"))
             }
-            .buttonStyle(.plain)
-            .disabled(!speaker.hasClip(for: word.text))
-            .accessibilityLabel(Pronunciation.of(word.text) ?? word.text)
         }
         .card(padding: 14)
     }

@@ -23,7 +23,7 @@ shoot() {
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" \
     -AppleLanguages "($lang)" -AppleLocale "$locale" \
-    -demoScreen "$screen" -demoSessions "$sessions" -demoName "Sara" -demoDaysAgo "$days" -demoNowruz NO >/dev/null
+    -demoScreen "$screen" -demoSessions "$sessions" -demoName "Sara" -demoDaysAgo "$days" -demoNowruz NO -demoPlus "${PLUS:-NO}" >/dev/null
   sleep 5
   xcrun simctl io "$UDID" screenshot "$OUT/${name}.png" >/dev/null
   echo "$name"
@@ -43,7 +43,7 @@ for LANG in en tr; do
   for SCREEN in firstword card build meet line namecard nowruz; do
     shoot "$LANG" "$SCREEN" 7 "store/${LANG}-${SCREEN}" 0
   done
-  shoot "$LANG" home 7 "store/${LANG}-home" 0
+  PLUS=YES shoot "$LANG" home 11 "store/${LANG}-home" 0
 done
 
 xcrun simctl ui "$UDID" appearance dark

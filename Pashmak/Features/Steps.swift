@@ -175,6 +175,7 @@ struct PickLetterStep: View {
 struct BuildWordStep: View {
     var word: Word
     var known: Set<Character>
+    var startPlaced = 0
     var onDone: () -> Void
 
     @EnvironmentObject private var speaker: Speaker
@@ -244,7 +245,12 @@ struct BuildWordStep: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
         .onAppear {
-            if pool.isEmpty { pool = makePool() }
+            if pool.isEmpty {
+                pool = makePool()
+                for char in letters.prefix(startPlaced) {
+                    if let i = pool.firstIndex(where: { $0.char == char && !$0.used }) { pool[i].used = true; placed += 1 }
+                }
+            }
             speaker.say(word.text)
         }
     }

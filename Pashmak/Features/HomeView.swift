@@ -20,6 +20,13 @@ struct HomeView: View {
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
 
+    private var hasPlus: Bool {
+        #if DEBUG
+        if Demo.plus { return true }
+        #endif
+        return store.hasPlus
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -150,7 +157,7 @@ struct HomeView: View {
 
     @ViewBuilder private var nextCard: some View {
         if let next = model.nextSession {
-            let open = Access.isOpen(next, hasPlus: store.hasPlus)
+            let open = Access.isOpen(next, hasPlus: hasPlus)
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text(L.t("Unit \(next.unit) · session \(next.index + 1) of 3", "Ünite \(next.unit) · oturum \(next.index + 1) / 3"))
