@@ -136,7 +136,8 @@ struct SessionView: View {
     @State private var finished = false
 
     var body: some View {
-        Group {
+        ZStack {
+            Palette.background.ignoresSafeArea()
             if finished {
                 FinishView(plan: plan, onClose: onClose)
             } else if !steps.isEmpty {
@@ -150,7 +151,6 @@ struct SessionView: View {
                            onClose: onClose)
             }
         }
-        .background(Palette.background.ignoresSafeArea())
         .onAppear {
             if steps.isEmpty { steps = StepPlanner.steps(for: plan, progress: model.progress) }
         }

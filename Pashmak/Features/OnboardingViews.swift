@@ -94,8 +94,8 @@ struct FirstWordView: View {
                     .font(Face.display(26))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
-                Text(L.t("ا never joins on its left, so the word breaks into two pairs.",
-                         "ا solundaki harfe hiç bağlanmaz, bu yüzden kelime iki çifte ayrılır."))
+                Text(L.t("Alef (ا) never joins on its left, so the word breaks into two pairs.",
+                         "Elif (ا) solundaki harfe hiç bağlanmaz, bu yüzden kelime iki çifte ayrılır."))
                     .font(Face.ui(15, weight: .regular))
                     .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)

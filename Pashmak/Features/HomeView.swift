@@ -105,7 +105,7 @@ struct HomeView: View {
     }
 
     private var reglazeCard: some View {
-        let due = model.dueReviews.count
+        let due = model.dueCount
         return HStack(spacing: 14) {
             Image(systemName: "sparkles")
                 .font(.system(size: 22, weight: .semibold))
@@ -113,7 +113,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L.t("\(due) tiles to re-glaze", "\(due) karo tekrar bekliyor"))
                     .font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
-                Text(L.t("About 2 minutes", "Yaklaşık 2 dakika"))
+                Text(due > 6 ? L.t("About 2 minutes for the first 6", "İlk 6'sı yaklaşık 2 dakika") : L.t("About 2 minutes", "Yaklaşık 2 dakika"))
                     .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
             }
             Spacer()

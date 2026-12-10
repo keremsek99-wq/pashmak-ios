@@ -32,6 +32,9 @@ final class AppModel: ObservableObject {
 
     var dueReviews: [ReviewItem] { progress.dueReviews() }
 
+    /// Every tile that is due now; a re-glaze takes up to six at a time.
+    var dueCount: Int { progress.dueReviews(limit: .max).count }
+
     func finish(_ session: SessionPlan, reviews: [String: Bool]) {
         let unitsBefore = progress.finishedUnits
         var updated = progress

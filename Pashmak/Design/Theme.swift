@@ -153,5 +153,6 @@ struct Shake: GeometryEffect {
 enum L {
     static let isTurkish: Bool = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
 
-    static func t(_ en: String, _ tr: String) -> String { isTurkish ? tr : en }
+    /// Starts with a left-to-right mark: a sentence that opens with a Persian letter would otherwise be laid out right to left.
+    static func t(_ en: String, _ tr: String) -> String { "\u{200E}" + (isTurkish ? tr : en) }
 }

@@ -43,7 +43,9 @@ struct TileView: View {
                     shape.fill(Palette.lapis.opacity(1 - 0.55 * amount))
                     shape.strokeBorder(Palette.onTile.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                 }
-                if joinsLeft {
+                if isLocked {
+                    EmptyView()
+                } else if joinsLeft {
                     Rectangle().fill(Palette.saffron).frame(width: 4).padding(.vertical, size * 0.22)
                 } else if closedLeft {
                     Rectangle().fill(Palette.ink.opacity(0.55)).frame(width: 3).padding(.vertical, size * 0.18)
