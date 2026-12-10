@@ -282,6 +282,7 @@ struct ReadWordStep: View {
     var known: Set<Character>
     var isReview: Bool
     var position: (Int, Int)
+    var startRevealed = false
     var onDone: (_ gotIt: Bool) -> Void
 
     @EnvironmentObject private var speaker: Speaker
@@ -362,6 +363,7 @@ struct ReadWordStep: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
+        .onAppear { if startRevealed { revealed = true } }
     }
 
     private func formCard(_ title: String, _ text: String, _ detail: String) -> some View {
@@ -387,6 +389,7 @@ struct ReadWordStep: View {
 struct LineStep: View {
     var line: Line
     var known: Set<Character>
+    var startRevealed = false
     var onDone: () -> Void
 
     @EnvironmentObject private var speaker: Speaker
@@ -447,5 +450,6 @@ struct LineStep: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
+        .onAppear { if startRevealed { revealed = true } }
     }
 }

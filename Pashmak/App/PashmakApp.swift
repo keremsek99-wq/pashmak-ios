@@ -13,12 +13,24 @@ struct PashmakApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            entry
                 .environmentObject(model)
                 .environmentObject(store)
                 .environmentObject(speaker)
                 .tint(Palette.turquoise)
         }
+    }
+
+    @ViewBuilder private var entry: some View {
+        #if DEBUG
+        if let screen = Demo.screen {
+            DemoRoot(screen: screen)
+        } else {
+            RootView()
+        }
+        #else
+        RootView()
+        #endif
     }
 }
 

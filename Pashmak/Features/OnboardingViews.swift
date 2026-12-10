@@ -3,6 +3,7 @@ import PashmakKit
 
 /// Onboarding 1 and 2: two tiles, then the first real word, in under a minute.
 struct FirstWordView: View {
+    var startJoined = false
     var onDone: () -> Void
     @EnvironmentObject private var speaker: Speaker
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,6 +32,9 @@ struct FirstWordView: View {
             .buttonStyle(PrimaryButtonStyle())
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
+        }
+        .onAppear {
+            if startJoined { joined = true; showWord = true }
         }
     }
 
