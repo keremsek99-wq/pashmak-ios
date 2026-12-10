@@ -111,9 +111,10 @@ struct HomeView: View {
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(Palette.saffron)
             VStack(alignment: .leading, spacing: 2) {
-                Text(L.t("\(due) tiles to re-glaze", "\(due) karo tekrar bekliyor"))
+                // A long break leaves many tiles due; the card names one small step, not the whole pile.
+                Text(due > 6 ? L.t("Some tiles are fading", "Bazı karolar soluyor") : L.t("\(due) tiles to re-glaze", "\(due) karo tekrar bekliyor"))
                     .font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
-                Text(due > 6 ? L.t("About 2 minutes for the first 6", "İlk 6'sı yaklaşık 2 dakika") : L.t("About 2 minutes", "Yaklaşık 2 dakika"))
+                Text(due > 6 ? L.t("Re-glaze 6 in about 2 minutes", "6 tanesi yaklaşık 2 dakika") : L.t("About 2 minutes", "Yaklaşık 2 dakika"))
                     .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
             }
             Spacer()
