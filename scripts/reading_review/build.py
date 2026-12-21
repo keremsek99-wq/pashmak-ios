@@ -3,7 +3,7 @@
     python3 scripts/reading_review/build.py          # refresh after changing Swift catalog or local MP3s
     python3 scripts/reading_review/build.py --check  # detect stale output without writing
 
-Open the offline page at the eight pronunciation checks. URL fragments:
+Open the offline page at the priority pronunciation checks. URL fragments:
     #p13s1        first question (same as #p13s1/first)
     #p13s1/again  second question
     #p16s3/reply  practice replying (sessions 3 and 7 only)
@@ -36,12 +36,24 @@ def listening_checks(groups):
         (("p10s1", "p10s4"), "spoken", "گلو", "golo",
          "Çiçek anlamındaki gol ile nesne eki -o birlikte golo diye duyuluyor mu?",
          "Do you hear golo (flower + object marker), rather than golu (throat)?"),
-        (("p05s3",), "text", "خانه عمه", "khāne-ye amme",
-         "Halanın evinden söz ederken khāne ile amme arasında -ye duyuluyor mu?",
-         "Listen for the linking -ye between khāne and amme in “aunt’s house”."),
-        (("p05s6",), "text", "خانه ما", "khāne-ye mā",
-         "“Evimiz” anlamındaki ifadede khāne ile mā arasında -ye duyuluyor mu?",
-         "Listen for the linking -ye between khāne and mā in “our house”."),
+        (("p10s3",), "spoken", "کتابو", "ketābo",
+         "Kitap anlamındaki ketāb ile nesne eki birleşince son ses kısa bir -o mu?",
+         "Check that the object ending in ketābo sounds like a short o."),
+        (("p06s4",), "spoken", "عکسو", "akso",
+         "Fotoğraf anlamındaki aks ile nesne eki akso diye birleşiyor mu?",
+         "Does aks with the object marker sound like akso?"),
+        (("p13s5",), "spoken", "سیبو", "sibo",
+         "Başta sibo, sonda ise “taneyle” anlamında dune-i duyuluyor mu?",
+         "Listen for sibo at the start, then dune-i (by the piece) at the end."),
+        (("p15s2",), "spoken", "شیرو", "shiro",
+         "İkinci cümlede süt anlamındaki shir ile nesne eki shiro diye birleşiyor mu?",
+         "Listen for shiro (milk + object marker) in the second sentence."),
+        (("p05s3",), "spoken", "خونه‌ی عمه", "khune-ye amme",
+         "Halanın evinden söz ederken konuşmada khune ile amme arasında -ye duyuluyor mu? Yazı biçimiyle karşılaştır.",
+         "Check the linking -ye in khune-ye amme (aunt’s house) against the written version."),
+        (("p05s6",), "spoken", "خونه‌ی ما", "khune-ye mā",
+         "“Evimiz” derken konuşmada khune ile mā arasında -ye duyuluyor mu? Yazı biçimiyle karşılaştır.",
+         "Check the linking -ye in khune-ye mā (our house) against the written version."),
         (("p05s2", "p05s7", "p08s5"), "text", "منتظر ماست", "montazer-e māst",
          "“Bizi bekliyor” ifadesinde montazer ile māst arasındaki -e duyuluyor mu?",
          "Can you hear the linking -e in montazer-e māst (“is waiting for us”)?"),
