@@ -102,15 +102,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/screens"
           capture() {
             xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" \
-              -AppleLanguages "($1)" -AppleLocale "$2" -demoScreen readingAudio -demoPassage "$3"
+              -AppleLanguages "($1)" -AppleLocale "$2" -demoScreen "${4:-readingAudio}" -demoPassage "$3"
             sleep 5
-            xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screens/$1-$3.png"
+            xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screens/$1-$3-${4:-readingAudio}.png"
           }
           capture tr tr_TR p01s1
+          capture en en_US p16s4 readingAudioPrompt
           capture en en_US p16s4
           xcrun simctl ui "$DEVICE" appearance dark
           capture tr tr_TR p10s4
           capture en en_US p14s7
+          capture en en_US p14s7 readingAudioReply
       - name: Retain simulator captures
         if: always()
         uses: actions/upload-artifact@v4

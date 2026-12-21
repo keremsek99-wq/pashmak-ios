@@ -72,12 +72,13 @@ struct DemoRoot: View {
         case "card": ReadWordStep(word: khane, unit: 5, known: Curriculum.knownLetters(throughUnit: 5),
                                   isReview: false, position: (3, 8), startRevealed: true) { _ in }
         case "line": LineStep(line: Curriculum.units[5].line, known: Curriculum.knownLetters(throughUnit: 6), startRevealed: true) {}
-        case "readingAudio":
+        case "readingAudio", "readingAudioPrompt", "readingAudioReply":
             let passage = ReadingCatalog.passage(UserDefaults.standard.string(forKey: "demoPassage") ?? "p01s1") ?? ReadingCatalog.all[0]
-            let line = Line(passage.text, passage.meaning, tr: passage.meaningTR, spoken: passage.spoken)
-            LineStep(line: line, known: Curriculum.knownLetters(throughUnit: 8), startRevealed: true,
-                     heading: L.t("Read the message", "Mesajı oku"), prompt: L.t(passage.prompt, passage.promptTR),
-                     latin: passage.latin, spokenLatin: passage.spokenLatin, focus: ReadingFocus.forPassage(passage)) {}
+            let reply = screen == "readingAudioReply" ? ReadingReply.forPassage(passage) : nil
+            StepRunner(title: L.t("Set \(passage.set)", "Set \(passage.set)"),
+                       steps: [.message(passage)], unit: Curriculum.units.last?.id ?? 1,
+                       known: Set(model.progress.learnedLetters),
+                       rereading: reply != nil, reply: reply, onFinish: {}, onClose: {})
         case "finish": FinishView(plan: Curriculum.sessions(for: 2)[2]) {}
         case "namecard": NameCardView()
         case "settings": SettingsView()

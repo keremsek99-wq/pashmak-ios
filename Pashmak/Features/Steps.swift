@@ -625,7 +625,13 @@ struct LineStep: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
-        .onAppear { if startRevealed { revealed = true } }
+        .onAppear {
+            if startRevealed { revealed = true }
+            #if DEBUG
+            // Use the real session header and scroll area in simulator captures.
+            if Demo.screen == "readingAudio" || Demo.screen == "readingAudioReply" { revealed = true }
+            #endif
+        }
         .onDisappear { speaker.stopClip(ownedBy: playbackOwner) }
     }
 }
