@@ -164,12 +164,13 @@ struct Mascot: View {
 struct HearButton: View {
     var text: String
     var title: String = L.t("Hear it", "Dinle")
+    var onPlay: (() -> Void)? = nil
     @EnvironmentObject private var speaker: Speaker
 
     var body: some View {
         if speaker.hasClip(for: text) {
             Button {
-                speaker.say(text)
+                if let onPlay { onPlay() } else { speaker.say(text) }
             } label: {
                 Label(title, systemImage: "speaker.wave.2.fill")
             }
