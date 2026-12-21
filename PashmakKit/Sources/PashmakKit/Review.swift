@@ -57,9 +57,27 @@ public enum ReviewSchedule {
 
     public static func isDue(_ item: ReviewItem, now: Date = Date()) -> Bool { now >= item.due }
 
-    /// Items to re-glaze now, most faded first, at most `limit`.
-    public static func dueItems(_ items: [ReviewItem], now: Date = Date(), limit: Int = 6) -> [ReviewItem] {
-        Array(items.filter { isDue($0, now: now) }.sorted { $0.due < $1.due }.prefix(limit))
+    /// Keep one slot for the oldest due tile. Up to two of the next slots
+    /// can recover explicit misses. Never move a future item into a round.
+    public static func dueItems(_ items: [ReviewItem], now: Date = Date(), limit: Int = 6,
+                                prioritizing missed: Set<String> = []) -> [ReviewItem] {
+        guard limit > 0 else { return [] }
+        let due = items.filter { isDue($0, now: now) }.sorted {
+            $0.due == $1.due ? $0.id < $1.id : $0.due < $1.due
+        }
+        guard let oldest = due.first, limit > 1, !missed.isEmpty else {
+            return Array(due.prefix(limit))
+        }
+        let rest = due.dropFirst()
+        let focus = rest.lazy.filter { missed.contains($0.id) }.prefix(min(2, limit - 1))
+        let promoted = Set(focus.map(\.id))
+        var round = [oldest]
+        round.append(contentsOf: focus)
+        let remaining = min(limit, due.count) - round.count
+        if remaining > 0 {
+            round.append(contentsOf: rest.lazy.filter { !promoted.contains($0.id) }.prefix(remaining))
+        }
+        return round
     }
 
     /// The next time anything becomes due, for the one local reminder.

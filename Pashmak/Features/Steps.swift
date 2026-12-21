@@ -1,6 +1,36 @@
 import SwiftUI
 import PashmakKit
 
+/// Keep the existing spacing and actions. Only the exercise scrolls when
+/// its full height cannot fit between the session bar and the controls.
+extension View {
+    func lessonViewport(alignment: Alignment = .top) -> some View {
+        GeometryReader { viewport in
+            ScrollView {
+                self.frame(maxWidth: .infinity, minHeight: viewport.size.height, alignment: alignment)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+/// A compact column may be narrower than the design tile. Measure the
+/// column, never the screen, so the four-column grid and pick order stay put.
+private struct ChoiceTile: View {
+    var char: Character
+    var size: CGFloat
+    var state: TileState
+
+    var body: some View {
+        GeometryReader { column in
+            TileView(glyph: String(char), size: min(size, column.size.width), state: state)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: size)
+        .frame(height: size)
+    }
+}
+
 /// Meet a letter: name, sound, its forms, and what sets it apart from look-alikes.
 struct MeetLetterStep: View {
     var char: Character
@@ -14,6 +44,27 @@ struct MeetLetterStep: View {
     private var letter: Letter? { Script.letter(char) }
 
     var body: some View {
+        VStack(spacing: 16) {
+            letterContent.lessonViewport()
+            Button(L.t("Next", "İleri"), action: onNext)
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.horizontal, 24)
+                .padding(.bottom, 16)
+        }
+        .onAppear {
+            speaker.sayName(of: char)
+            let count = Script.forms(of: char).count
+            for i in 0..<count {
+                // The kit's tile intro: one face every 320 ms, 60 ms apart.
+                let delay = reduceMotion ? 0 : 0.2 + Double(i) * 0.38
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    withAnimation(Motion.pick(Motion.tileIn, reduce: reduceMotion)) { shownForms = max(shownForms, i + 1) }
+                }
+            }
+        }
+    }
+
+    private var letterContent: some View {
         VStack(spacing: 16) {
             if letter?.persianOnly == true {
                 Text(L.t("Persian-only letter", "Yalnızca Farsçada"))
@@ -54,21 +105,6 @@ struct MeetLetterStep: View {
                 .padding(.horizontal, 24)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Button(L.t("Next", "İleri"), action: onNext)
-                .buttonStyle(PrimaryButtonStyle())
-                .padding(.horizontal, 24)
-                .padding(.bottom, 16)
-        }
-        .onAppear {
-            speaker.sayName(of: char)
-            let count = Script.forms(of: char).count
-            for i in 0..<count {
-                // The kit's tile intro: one face every 320 ms, 60 ms apart.
-                let delay = reduceMotion ? 0 : 0.2 + Double(i) * 0.38
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                    withAnimation(Motion.pick(Motion.tileIn, reduce: reduceMotion)) { shownForms = max(shownForms, i + 1) }
-                }
-            }
         }
     }
 
@@ -131,8 +167,8 @@ struct PickLetterStep: View {
                     Button {
                         tap(char)
                     } label: {
-                        TileView(glyph: String(char), size: 92,
-                                 state: solved && char == target ? .fresh : (misses >= 2 && char == target ? .fresh : .learned))
+                        ChoiceTile(char: char, size: 92,
+                                   state: solved && char == target ? .fresh : (misses >= 2 && char == target ? .fresh : .learned))
                     }
                     .buttonStyle(.plain)
                     .shake(shakes[char] ?? 0)
@@ -144,6 +180,7 @@ struct PickLetterStep: View {
             Spacer()
         }
         .padding(.horizontal, 24)
+        .lessonViewport(alignment: .center)
         .onAppear {
             if options.isEmpty { options = makeOptions() }
         }
@@ -162,8 +199,7 @@ struct PickLetterStep: View {
             solved = true
             Haptic.good()
             speaker.sayName(of: char)
-            let firstTry = misses == 0
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { onDone(firstTry) }
+            onDone(misses == 0)
         } else {
             misses += 1
             withAnimation(.linear(duration: 0.24)) { shakes[char, default: 0] += 1 }
@@ -184,6 +220,8 @@ struct BuildWordStep: View {
     @State private var placed = 0
     @State private var shake = 0
     @State private var hint = false
+    @State private var confirmed = false
+    private var firstWord: Bool { word.text == Curriculum.firstWord.text && known.count == 2 }
 
     struct PoolTile: Identifiable, Hashable {
         let id: Int
@@ -196,43 +234,24 @@ struct BuildWordStep: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text(L.t("Build the word", "Kelimeyi kur"))
-                .font(Face.display(30))
-                .foregroundStyle(Palette.ink)
-                .padding(.top, 20)
-            VStack(spacing: 4) {
-                Text(L.isTurkish ? word.meaningTR : word.meaning)
-                    .font(Face.ui(18, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                if let latin = Pronunciation.of(word.text) {
-                    Text(latin).font(Face.ui(16, weight: .regular)).foregroundStyle(Palette.ink2)
-                }
-                HearButton(text: word.text)
-            }
-            WordTilesView(word: word.text, size: 52, revealed: placed)
-                .shake(shake)
-                .animation(Motion.pick(Motion.join, reduce: reduceMotion), value: placed)
-            if hint || done {
-                Text(word.text)
-                    .font(Face.persian(40, weight: 700))
-                    .foregroundStyle(done ? Palette.ink : Palette.ink2.opacity(0.6))
-                    .transition(.opacity)
-            }
-            Label(L.t("Start on the right", "Sağdan başla"), systemImage: "arrow.left")
-                .font(Face.ui(14, weight: .medium))
-                .foregroundStyle(Palette.ink2)
-                .opacity(placed == 0 ? 1 : 0)
-            Spacer()
+            wordContent.lessonViewport()
             if done {
-                Button(L.t("Next", "İleri"), action: onDone)
-                    .buttonStyle(PrimaryButtonStyle())
+                Button(L.t("Next", "İleri")) {
+                    guard !confirmed else { return }
+                    confirmed = true
+                    onDone()
+                    if firstWord {
+                        Analytics.signal("first_word_build", ["unassisted": hint ? "no" : "yes"])
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
                     ForEach(pool) { tile in
                         Button {
                             tap(tile)
                         } label: {
-                            TileView(glyph: String(tile.char), size: 64, state: tile.used ? .locked : .learned)
+                            ChoiceTile(char: tile.char, size: 64, state: tile.used ? .locked : .learned)
                         }
                         .buttonStyle(.plain)
                         .disabled(tile.used)
@@ -251,7 +270,40 @@ struct BuildWordStep: View {
                     if let i = pool.firstIndex(where: { $0.char == char && !$0.used }) { pool[i].used = true; placed += 1 }
                 }
             }
-            speaker.say(word.text)
+            if !firstWord { speaker.say(word.text) }
+        }
+    }
+
+    private var wordContent: some View {
+        VStack(spacing: 18) {
+            Text(L.t("Build the word", "Kelimeyi kur"))
+                .font(Face.display(30))
+                .foregroundStyle(Palette.ink)
+                .padding(.top, 20)
+            VStack(spacing: 4) {
+                Text(L.isTurkish ? word.meaningTR : word.meaning)
+                    .font(Face.ui(18, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                if (!firstWord || done), let latin = Pronunciation.of(word.text) {
+                    Text(latin).font(Face.ui(16, weight: .regular)).foregroundStyle(Palette.ink2)
+                }
+                if !firstWord || done { HearButton(text: word.text) }
+            }
+            FittedWordTiles(word: word.text, size: 52, revealed: placed)
+                .shake(shake)
+                .animation(Motion.pick(Motion.join, reduce: reduceMotion), value: placed)
+            if hint || done {
+                Text(word.text)
+                    .font(Face.persian(40, weight: 700))
+                    .foregroundStyle(done ? Palette.ink : Palette.ink2.opacity(0.6))
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .transition(.opacity)
+            }
+            Label(L.t("Start on the right", "Sağdan başla"), systemImage: "arrow.left")
+                .font(Face.ui(14, weight: .medium))
+                .foregroundStyle(Palette.ink2)
+                .opacity(placed == 0 ? 1 : 0)
+            Spacer()
         }
     }
 
@@ -281,7 +333,7 @@ struct BuildWordStep: View {
     }
 }
 
-/// Read a word: try it silently, then Show sound. Written and spoken forms sit side by side where they differ.
+/// Read a word: try it silently, then Show sound. The two forms stack at accessibility sizes.
 struct ReadWordStep: View {
     var word: Word
     var unit: Int
@@ -289,14 +341,23 @@ struct ReadWordStep: View {
     var isReview: Bool
     var position: (Int, Int)
     var startRevealed = false
+    var closingReview = false
+    var example: PracticePhrase? = nil
     var onDone: (_ gotIt: Bool) -> Void
 
     @EnvironmentObject private var speaker: Speaker
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var revealed = false
+
+    private var formLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+    }
 
     private var written: String {
         switch VowelMarks.policy(forUnit: unit) {
-        case .always, .firstSight: return isReview ? word.text : (word.vocalized ?? word.text)
+        case .always, .firstSight: return (isReview || closingReview) ? word.text : (word.vocalized ?? word.text)
         case .hintOnly: return word.text
         }
     }
@@ -305,16 +366,44 @@ struct ReadWordStep: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            readingContent.lessonViewport()
+            if revealed {
+                HStack(spacing: 12) {
+                    Button(L.t("Not yet", "Henüz değil")) { onDone(false) }
+                        .buttonStyle(SecondaryButtonStyle())
+                    Button(L.t("Got it", "Bildim")) { onDone(true) }
+                        .buttonStyle(PrimaryButtonStyle())
+                }
+            } else {
+                Button(L.t("Show sound", "Okunuşu göster")) {
+                    withAnimation(.easeInOut(duration: 0.25)) { revealed = true }
+                    if let spoken, speaker.hasClip(for: spoken) {
+                        speaker.say(spoken)
+                    } else {
+                        speaker.say(word.text)
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 16)
+        .onAppear { if startRevealed { revealed = true } }
+    }
+
+    private var readingContent: some View {
+        VStack(spacing: 16) {
             Text(isReview ? L.t("Re-glaze", "Tekrar") : L.t("Word \(position.0) of \(position.1)", "Kelime \(position.0) / \(position.1)"))
                 .font(Face.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.ink2)
                 .padding(.top, 20)
-            Text(revealed ? (L.isTurkish ? word.meaningTR : word.meaning) : L.t("Read it in your head first.", "Önce içinden oku."))
+            Text(revealed ? (L.isTurkish ? word.meaningTR : word.meaning) :
+                 ((isReview || closingReview) ? L.t("Read it in your head first.", "Önce içinden oku.") : ReadingCues.word(word.text, unit: unit)))
                 .font(Face.display(26))
                 .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
             if revealed, let spoken {
-                HStack(spacing: 12) {
+                formLayout {
                     formCard(L.t("SPOKEN", "KONUŞMA"), spoken, L.t("Tehran, family, chats", "Tahran, aile, sohbet"))
                     formCard(L.t("WRITTEN", "YAZI"), written, L.t("Books, signs, news", "Kitap, tabela, haber"))
                 }
@@ -327,11 +416,11 @@ struct ReadWordStep: View {
                 Text(written)
                     .font(Face.persian(72, weight: 700))
                     .foregroundStyle(Palette.ink)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.35)
                     .lineLimit(1)
                     .padding(.vertical, 8)
             }
-            WordTilesView(word: word.text, size: 44)
+            FittedWordTiles(word: word.text, size: 44)
             if revealed {
                 VStack(spacing: 4) {
                     if let latin = Pronunciation.of(word.text) {
@@ -348,28 +437,14 @@ struct ReadWordStep: View {
                         HearButton(text: word.text, title: spoken == nil ? L.t("Hear it", "Dinle") : L.t("Written", "Yazı"))
                         if let spoken { HearButton(text: spoken, title: L.t("Spoken", "Konuşma")) }
                     }
+                    if let example {
+                        readingNote(example.text, latin: example.latin, meaning: L.t(example.meaning, example.meaningTR))
+                    }
                 }
                 .transition(.opacity)
             }
             Spacer()
-            if revealed {
-                HStack(spacing: 12) {
-                    Button(L.t("Not yet", "Henüz değil")) { onDone(false) }
-                        .buttonStyle(SecondaryButtonStyle())
-                    Button(L.t("Got it", "Bildim")) { onDone(true) }
-                        .buttonStyle(PrimaryButtonStyle())
-                }
-            } else {
-                Button(L.t("Show sound", "Okunuşu göster")) {
-                    withAnimation(.easeInOut(duration: 0.25)) { revealed = true }
-                    speaker.say(spoken ?? word.text)
-                }
-                .buttonStyle(PrimaryButtonStyle())
-            }
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 16)
-        .onAppear { if startRevealed { revealed = true } }
     }
 
     private func formCard(_ title: String, _ text: String, _ detail: String) -> some View {
@@ -378,6 +453,7 @@ struct ReadWordStep: View {
             Text(text).font(Face.persian(40, weight: 700)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
             Text(detail).font(Face.ui(12, weight: .regular)).foregroundStyle(Palette.ink2)
         }
+        .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .card(padding: 14)
     }
@@ -391,65 +467,127 @@ struct ReadWordStep: View {
     }
 }
 
-/// The unit's closing line: a real sentence, read with letters the learner now knows.
+/// A fragment or a familiar example in the existing explanation area.
+func readingNote(_ text: String, latin: String? = nil, meaning: String) -> some View {
+    VStack(spacing: 3) {
+        Text(text)
+            .font(Face.persian(23, weight: 600))
+            .foregroundStyle(Palette.ink)
+            .environment(\.layoutDirection, .rightToLeft)
+        if let latin {
+            Text(latin)
+                .font(Face.ui(14, weight: .medium))
+                .foregroundStyle(Palette.turquoise)
+        }
+        Text(meaning)
+            .font(Face.ui(14, weight: .regular))
+            .foregroundStyle(Palette.ink2)
+    }
+    .multilineTextAlignment(.center)
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.top, 4)
+}
+
+/// Same surface for unit endings, the short preview and post-course readings.
+/// Keep the action reachable when translations wrap or the learner uses large type.
 struct LineStep: View {
     var line: Line
     var known: Set<Character>
     var startRevealed = false
+    var heading: String? = nil
+    var prompt: String? = nil
+    var latin: String? = nil
+    var spokenLatin: String? = nil
+    var focus: ReadingFocus? = nil
+    var reply: ReadingReply? = nil
     var onDone: () -> Void
 
     @EnvironmentObject private var speaker: Speaker
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
+    private var audioText: String {
+        if let spoken = line.spoken, speaker.hasClip(for: spoken) { return spoken }
+        return line.text
+    }
+
     var body: some View {
-        VStack(spacing: 18) {
-            Text(L.t("Your line for this unit", "Bu ünitenin cümlesi"))
-                .font(Face.ui(13, weight: .semibold))
-                .foregroundStyle(Palette.ink2)
-                .padding(.top, 20)
-            Text(L.t("Every letter here is one you know.", "Buradaki her harfi biliyorsun."))
-                .font(Face.display(26))
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-            Text(line.text)
-                .font(Face.persian(40, weight: 700))
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-                .environment(\.layoutDirection, .rightToLeft)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-                .card()
-            if revealed {
-                VStack(spacing: 6) {
-                    if let latin = Pronunciation.of(line.text) {
-                        Text(latin).font(Face.ui(17, weight: .semibold)).foregroundStyle(Palette.turquoise)
+        VStack(spacing: 12) {
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: 18) {
+                        Text(heading ?? L.t("Your line for this unit", "Bu ünitenin cümlesi"))
+                            .font(Face.ui(13, weight: .semibold))
+                            .foregroundStyle(Palette.ink2)
+                            .padding(.top, 20)
+                        Text(prompt ?? L.t("Every letter here is one you know.", "Buradaki her harfi biliyorsun."))
+                            .font(Face.display(26))
+                            .foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.center)
-                    }
-                    Text(L.isTurkish ? line.meaningTR : line.meaning)
-                        .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.center)
-                    if let source = line.source {
-                        Text("— \(source)").font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
-                    }
-                    if let spoken = line.spoken {
-                        Text(L.t("In conversation:", "Konuşmada:")).font(Face.ui(13, weight: .semibold)).foregroundStyle(Palette.ink2)
-                            .padding(.top, 6)
-                        Text(spoken).font(Face.persian(26, weight: 600)).foregroundStyle(Palette.ink)
-                        if let latin = Pronunciation.of(spoken) {
-                            Text(latin).font(Face.ui(15, weight: .regular)).foregroundStyle(Palette.ink2)
+                        Text(line.text)
+                            .font(Face.persian(40, weight: 700))
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.center)
+                            .environment(\.layoutDirection, .rightToLeft)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.vertical, 12)
+                            .frame(maxWidth: .infinity)
+                            .card()
+                        if revealed {
+                            VStack(spacing: 6) {
+                                if let reading = latin ?? Pronunciation.of(line.text) {
+                                    Text(reading).font(Face.ui(17, weight: .semibold)).foregroundStyle(Palette.turquoise)
+                                }
+                                Text(L.isTurkish ? line.meaningTR : line.meaning)
+                                    .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
+                                if let source = line.source {
+                                    Text("— \(source)").font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
+                                }
+                                if let spoken = line.spoken {
+                                    Text(L.t("In conversation", "Konuşmada")).font(Face.ui(13, weight: .semibold))
+                                        .foregroundStyle(Palette.ink2).padding(.top, 6)
+                                    Text(spoken).font(Face.persian(26, weight: 600)).foregroundStyle(Palette.ink)
+                                        .environment(\.layoutDirection, .rightToLeft)
+                                    if let reading = spokenLatin ?? Pronunciation.of(spoken) {
+                                        Text(reading).font(Face.ui(15, weight: .regular)).foregroundStyle(Palette.ink2)
+                                    }
+                                }
+                                HearButton(text: audioText)
+                                if let reply {
+                                    let sample = L.t("Sample reply · ", "Örnek yanıt · ")
+                                    readingNote(reply.text, latin: reply.latin,
+                                                meaning: sample + L.t(reply.meaning, reply.meaningTR))
+                                        .id("reply")
+                                } else if let focus {
+                                    readingNote(focus.quote, meaning: L.t(focus.note, focus.noteTR))
+                                }
+                            }
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .id("meaning")
+                            .transition(.opacity)
                         }
                     }
-                    HearButton(text: line.spoken ?? line.text)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 6)
                 }
-                .transition(.opacity)
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: revealed) { _, visible in
+                    if visible {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                            scroll.scrollTo(reply == nil ? "meaning" : "reply", anchor: .top)
+                        }
+                    }
+                }
             }
-            Spacer()
             if revealed {
-                Button(L.t("Done", "Bitti"), action: onDone).buttonStyle(PrimaryButtonStyle())
+                Button(L.t("Done", "Bitti"), action: onDone)
+                    .buttonStyle(PrimaryButtonStyle())
             } else {
-                Button(L.t("Show sound", "Okunuşu göster")) {
-                    withAnimation(.easeInOut(duration: 0.25)) { revealed = true }
-                    speaker.say(line.spoken ?? line.text)
+                let action = reply == nil ? L.t("Show meaning", "Anlamı göster") : L.t("Show a reply", "Örnek yanıtı gör")
+                Button(action) {
+                    withAnimation(Motion.pick(.easeInOut(duration: 0.25), reduce: reduceMotion)) { revealed = true }
+                    if reply == nil, speaker.hasClip(for: audioText) { speaker.say(audioText) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
@@ -457,5 +595,23 @@ struct LineStep: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
         .onAppear { if startRevealed { revealed = true } }
+    }
+}
+
+/// The original tile components and spacing at their designed size whenever they fit.
+private struct FittedWordTiles: View {
+    var word: String
+    var size: CGFloat
+    var revealed: Int? = nil
+
+    var body: some View {
+        GeometryReader { proxy in
+            let tiles = Script.tiles(of: word)
+            let spacing = CGFloat(tiles.filter { !$0.joinsNext }.count) * 6
+            let width = max(1, proxy.size.width - spacing) / CGFloat(max(1, tiles.count))
+            WordTilesView(word: word, size: min(width, size), revealed: revealed)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(height: size)
     }
 }

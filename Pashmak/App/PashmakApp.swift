@@ -3,6 +3,7 @@ import PashmakKit
 
 @main
 struct PashmakApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var model = AppModel()
     @StateObject private var store = Store()
     @StateObject private var speaker = Speaker()
@@ -18,6 +19,11 @@ struct PashmakApp: App {
                 .environmentObject(store)
                 .environmentObject(speaker)
                 .tint(Palette.turquoise)
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active && store.phase != .loading && store.phase != .purchasing {
+                        Task { await store.refresh() }
+                    }
+                }
         }
     }
 
@@ -34,28 +40,30 @@ struct PashmakApp: App {
     }
 }
 
-/// First run: first word → why Persian → plans. Afterwards: the courtyard.
+/// First run: first word → reason → courtyard. Show the offer at the first locked lesson.
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var stage: Stage = .firstWord
+    @State private var stage: Stage?
 
-    enum Stage { case firstWord, why, plans }
+    enum Stage { case firstWord, why }
 
     var body: some View {
         Group {
             if model.progress.onboardingDone {
                 HomeView()
             } else {
-                switch stage {
-                case .firstWord:
-                    FirstWordView { stage = .why }
-                case .why:
-                    ReasonView { reason in
-                        model.progress.reason = reason
-                        stage = .plans
+                if model.progress.reason != nil {
+                    // Upgrade from the old offer stage, including a force quit at that point.
+                    HomeView().onAppear { model.progress.onboardingDone = true }
+                } else {
+                    switch stage ?? .firstWord {
+                    case .firstWord:
+                        FirstWordView { stage = .why }
+                    case .why:
+                        ReasonView { reason in
+                            model.finishOnboarding(reason)
+                        }
                     }
-                case .plans:
-                    PaywallView(context: .onboarding) { model.progress.onboardingDone = true }
                 }
             }
         }

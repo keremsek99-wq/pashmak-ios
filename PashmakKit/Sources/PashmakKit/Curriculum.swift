@@ -105,7 +105,7 @@ public enum Curriculum {
                 Word("نان", "bread", tr: "ekmek", spoken: "نون", tags: [.travel]),
                 Word("نام", "name", tr: "ad", turkish: "nam"),
                 Word("من", "I, me", tr: "ben", vocalized: "مَن"),
-                Word("ما", "we", tr: "biz"),
+                Word("ما", "we", tr: "biz", tags: [.partner]),
                 Word("بام", "roof", tr: "dam")
             ],
             line: Line("بابا با مامان", "Dad, with Mom", tr: "Babam, annemle"),

@@ -7,11 +7,13 @@ import PashmakKit
 /// store text and Settings say so. Where no clip is bundled the play buttons are hidden, because iOS has
 /// no Persian system voice to fall back on.
 @MainActor
-final class Speaker: ObservableObject {
+final class Speaker: NSObject, ObservableObject, AVAudioPlayerDelegate {
     static let voices = ["dilara", "farid"]
 
     private var player: AVAudioPlayer?
     private var turn = 0
+    private var pending: ((Bool) -> Void)?
+    private var generation: UUID?
     private lazy var available: Set<String> = {
         let urls = Bundle.main.urls(forResourcesWithExtension: "mp3", subdirectory: nil) ?? []
         return Set(urls.map { $0.deletingPathExtension().lastPathComponent })
@@ -29,16 +31,59 @@ final class Speaker: ObservableObject {
     }
 
     func say(_ text: String) {
+        playClip(text, completion: nil)
+    }
+
+    func stopClip() {
+        pending = nil
+        generation = nil
+        player?.delegate = nil
+        player?.stop()
+        player = nil
+    }
+
+    /// Only a completed clip unlocks an answer. A cancelled or interrupted
+    /// playback never supplies a result to the next card.
+    func playClip(_ text: String, completion: ((Bool) -> Void)?) {
+        stopClip()
         turn += 1
         let order = turn % 2 == 0 ? Self.voices : Array(Self.voices.reversed())
         guard let voice = order.first(where: { available.contains(Self.clipName(voice: $0, text: text)) }),
               let url = Bundle.main.url(forResource: Self.clipName(voice: voice, text: text), withExtension: "mp3"),
-              let next = try? AVAudioPlayer(contentsOf: url) else { return }
+              let next = try? AVAudioPlayer(contentsOf: url) else { completion?(false); return }
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
-        player?.stop()
         player = next
-        next.play()
+        if let completion {
+            pending = completion
+            next.delegate = self
+            let token = UUID()
+            generation = token
+            // An interruption may stop playback without a delegate callback.
+            DispatchQueue.main.asyncAfter(deadline: .now() + next.duration + 3) { [weak self] in
+                guard let self, self.generation == token else { return }
+                self.completePlayback(false)
+            }
+        }
+        if !next.play() { completePlayback(false) }
+    }
+
+    private func completePlayback(_ success: Bool) {
+        let callback = pending
+        stopClip()
+        callback?(success)
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        let identity = ObjectIdentifier(player)
+        Task { @MainActor [weak self] in
+            guard let self, let current = self.player, ObjectIdentifier(current) == identity else { return }
+            self.completePlayback(flag)
+        }
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        audioPlayerDidFinishPlaying(player, successfully: false)
     }
 
     /// The letter's name, as a Persian speaker says it when spelling.

@@ -12,16 +12,10 @@ struct FirstWordView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 12)
-            if joined {
-                wordRead
-            } else {
-                firstTiles
-            }
-            Spacer(minLength: 12)
+            introContent.lessonViewport(alignment: .center)
             Button(joined ? L.t("Continue", "Devam") : L.t("Drop the tiles in", "Karoları yerleştir")) {
                 if joined {
-                    Analytics.signal("first_word_read")
+                    Analytics.signal("first_word_read", ["source": "demo"])
                     onDone()
                 } else {
                     Haptic.join()
@@ -35,6 +29,18 @@ struct FirstWordView: View {
         }
         .onAppear {
             if startJoined { joined = true; showWord = true }
+        }
+    }
+
+    private var introContent: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 12)
+            if joined {
+                wordRead
+            } else {
+                firstTiles
+            }
+            Spacer(minLength: 12)
         }
     }
 
@@ -113,11 +119,30 @@ struct ReasonView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            ScrollViewReader { scroll in
+                reasons.lessonViewport(alignment: .topLeading)
+                    .onChange(of: picked) { _, reason in
+                        if reason != nil { scroll.scrollTo("examples", anchor: .bottom) }
+                    }
+            }
+            Button(L.t("Continue", "Devam")) {
+                if let picked { onDone(picked) }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(picked == nil)
+            .padding(.bottom, 16)
+        }
+        .padding(.horizontal, 24)
+        .animation(.easeInOut(duration: 0.2), value: picked)
+    }
+
+    private var reasons: some View {
+        VStack(alignment: .leading, spacing: 16) {
             Text(L.t("Who are you reading for?", "Kimin için okuyorsun?"))
                 .font(Face.display(30))
                 .foregroundStyle(Palette.ink)
                 .padding(.top, 24)
-            Text(L.t("We pick your first words from this.", "İlk kelimelerini buna göre seçiyoruz."))
+            Text(L.t("We prioritise these words as you learn their letters.", "Harflerini öğrendikçe bu kelimelere öncelik veriyoruz."))
                 .font(Face.ui(16, weight: .regular))
                 .foregroundStyle(Palette.ink2)
             VStack(spacing: 10) {
@@ -130,18 +155,11 @@ struct ReasonView: View {
                 Text(examples(for: picked))
                     .font(Face.ui(15, weight: .regular))
                     .foregroundStyle(Palette.ink2)
+                    .id("examples")
                     .transition(.opacity)
             }
             Spacer()
-            Button(L.t("Continue", "Devam")) {
-                if let picked { onDone(picked) }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(picked == nil)
-            .padding(.bottom, 16)
         }
-        .padding(.horizontal, 24)
-        .animation(.easeInOut(duration: 0.2), value: picked)
     }
 
     private func option(_ reason: Reason) -> some View {
@@ -171,7 +189,8 @@ struct ReasonView: View {
 
     private func examples(for reason: Reason) -> String {
         let words = Curriculum.units.flatMap(\.words).filter { $0.tags.contains(reason) }.prefix(3).map(\.text)
-        let head = reason.firstWordsTitle
+        guard let first = reason.firstExampleUnit else { return "" }
+        let head = L.t("From unit \(first) · ", "\(first). üniteden itibaren · ")
         return head + words.joined(separator: "، ") + ". " + L.t("You can change this any time.", "Bunu istediğin zaman değiştirebilirsin.")
     }
 }
@@ -183,15 +202,6 @@ extension Reason {
         case .partner: return L.t("My partner", "Sevgilim / eşim")
         case .travel: return L.t("A trip", "Bir seyahat")
         case .poetry: return L.t("Poetry and culture", "Şiir ve kültür")
-        }
-    }
-
-    var firstWordsTitle: String {
-        switch self {
-        case .family: return L.t("Family words first: ", "Önce aile kelimeleri: ")
-        case .partner: return L.t("Words for two first: ", "Önce ikimizin kelimeleri: ")
-        case .travel: return L.t("Travel words first: ", "Önce yol kelimeleri: ")
-        case .poetry: return L.t("Poetry words first: ", "Önce şiir kelimeleri: ")
         }
     }
 

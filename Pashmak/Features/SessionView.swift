@@ -1,127 +1,129 @@
 import SwiftUI
 import PashmakKit
 
-/// One step of a session or a re-glaze.
-enum Step: Hashable {
-    case meet(Character)
-    case pick(Character, reviewID: String?)
-    case build(Word)
-    case read(Word, reviewID: String?)
-    case line(Line)
-
-    var id: String {
-        switch self {
-        case .meet(let c): return "meet-\(c)"
-        case .pick(let c, let r): return "pick-\(c)-\(r ?? "")"
-        case .build(let w): return "build-\(w.text)"
-        case .read(let w, let r): return "read-\(w.text)-\(r ?? "")"
-        case .line(let l): return "line-\(l.text)"
-        }
-    }
-}
-
-enum StepPlanner {
-    static let allWords: [String: Word] = {
-        var map: [String: Word] = [:]
-        for word in Curriculum.units.flatMap(\.words) where map[word.text] == nil { map[word.text] = word }
-        return map
-    }()
-
-    /// Warm-up (due tiles) → meet each new letter → find it among look-alikes → build words → read words → the unit's line.
-    static func steps(for plan: SessionPlan, progress: LearnerProgress) -> [Step] {
-        var steps = warmUp(progress.dueReviews(limit: 4))
-        for letter in plan.newLetters {
-            steps.append(.meet(letter))
-            steps.append(.pick(letter, reviewID: nil))
-        }
-        let words = plan.words
-        let buildCount = plan.closingLine == nil ? 2 : 3
-        for word in words.prefix(buildCount) where Script.letterChars(of: word.text).count >= 2 {
-            steps.append(.build(word))
-        }
-        for word in words.prefix(plan.closingLine == nil ? 5 : 7) {
-            steps.append(.read(word, reviewID: nil))
-        }
-        if let line = plan.closingLine { steps.append(.line(line)) }
-        return steps
-    }
-
-    static func warmUp(_ items: [ReviewItem]) -> [Step] {
-        items.compactMap { item -> Step? in
-            switch item.kind {
-            case .letter:
-                guard let char = item.id.dropFirst(2).first else { return nil }
-                return .pick(char, reviewID: item.id)
-            case .word:
-                guard let word = allWords[String(item.id.dropFirst(2))] else { return nil }
-                return .read(word, reviewID: item.id)
-            }
-        }
-    }
-}
-
-/// Runs a list of steps and reports first-try results for the review items it touched.
+/// Due cards are saved individually. Lesson readings are committed with the lesson.
 struct StepRunner: View {
     var title: String
     var steps: [Step]
     var unit: Int
     var known: Set<Character>
-    var onFinish: (_ reviews: [String: Bool]) -> Void
+    var lesson: LessonRun? = nil
+    var rereading = false
+    var reply: ReadingReply? = nil
+    var onFinish: () -> Void
     var onClose: () -> Void
 
-    @State private var index = 0
-    @State private var reviews: [String: Bool] = [:]
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var store: Store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var advanced = 0
+    @State private var leaving = false
+    @State private var highlighting = false
+    private var index: Int { (lesson?.startIndex ?? 0) + advanced }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                CloseButton(action: onClose)
+                CloseButton {
+                    leaving = true
+                    if model.progress.remindersOn { Task { await Reminders.reschedule(model.progress) } }
+                    onClose()
+                }
                 StepBar(done: index, total: steps.count)
+                    .frame(minWidth: CGFloat(steps.count) * 5)
                 Text(title)
                     .font(Face.ui(13, weight: .semibold))
                     .foregroundStyle(Palette.ink2)
                     .lineLimit(1)
-                    .fixedSize()
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
             }
             .padding(.horizontal, 12)
             .padding(.top, 4)
             if index < steps.count {
-                stepView(steps[index])
+                stepView(steps[index], at: index)
                     .id(steps[index].id + "-\(index)")
-                    .transition(.asymmetric(insertion: .move(edge: .leading).combined(with: .opacity), removal: .opacity))
+                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .leading).combined(with: .opacity), removal: .opacity))
             }
         }
         .background(Palette.background.ignoresSafeArea())
     }
 
-    @ViewBuilder private func stepView(_ step: Step) -> some View {
+    @ViewBuilder private func stepView(_ step: Step, at position: Int) -> some View {
         switch step {
         case .meet(let char):
-            MeetLetterStep(char: char, known: known, onNext: { next(nil, true) })
+            MeetLetterStep(char: char, known: known, onNext: { next(from: position) })
         case .pick(let char, let reviewID):
-            PickLetterStep(target: char, known: known, onDone: { firstTry in next(reviewID, firstTry) })
+            let available = reviewID == nil ? known : Set(model.progress.learnedLetters)
+            PickLetterStep(target: char, known: available, onDone: { firstTry in next(from: position, success: firstTry) })
         case .build(let word):
-            BuildWordStep(word: word, known: known, onDone: { next(nil, true) })
+            BuildWordStep(word: word, known: known, onDone: { next(from: position) })
         case .read(let word, let reviewID):
-            ReadWordStep(word: word, unit: unit, known: known, isReview: reviewID != nil,
-                         position: readPosition, onDone: { gotIt in next(reviewID, gotIt) })
+            let available = reviewID == nil ? known : Set(model.progress.learnedLetters)
+            let closing = lesson?.isClosingReview(word) == true && reviewID == nil
+            ReadWordStep(word: word, unit: unit, known: available, isReview: reviewID != nil,
+                         position: readPosition, closingReview: closing,
+                         example: reviewID != nil || closing ? model.progress.practiceExample(for: word) : nil,
+                         onDone: { gotIt in next(from: position, success: gotIt) })
         case .line(let line):
-            LineStep(line: line, known: known, onDone: { next(nil, true) })
+            let preview = line == CoursePrompts.preview
+            LineStep(line: line, known: known,
+                     heading: preview ? L.t("A short message", "Kısa bir mesaj") : nil,
+                     prompt: preview ? L.t("What do they want to know?", "Neyi öğrenmek istiyorlar?") : ReadingCues.line(unit),
+                     latin: preview ? CoursePrompts.previewLatin : nil,
+                     onDone: { next(from: position) })
+        case .message(let reading):
+            let line = Line(reading.text, reading.meaning, tr: reading.meaningTR, spoken: reading.spoken)
+            let focus = ReadingFocus.forPassage(reading)
+            let question = rereading ? focus.map { L.t($0.replayPrompt, $0.replayPromptTR) } : nil
+            let exercise = rereading ? reply : nil
+            let task = exercise.map { L.t($0.prompt, $0.promptTR) }
+            let heading = exercise == nil ? L.t("Read the message", "Mesajı oku") : L.t("Your turn", "Sıra sende")
+            LineStep(line: line, known: known,
+                     heading: heading, prompt: task ?? question ?? L.t(reading.prompt, reading.promptTR),
+                     latin: reading.latin, spokenLatin: reading.spokenLatin, focus: focus, reply: exercise,
+                     onDone: { next(from: position) })
         }
     }
 
     private var readPosition: (Int, Int) {
-        let reads = steps.enumerated().filter { if case .read = $0.element { return true } else { return false } }
+        let reads = steps.enumerated().filter { if case .read(_, nil) = $0.element { return true } else { return false } }
         let position = (reads.firstIndex { $0.offset == index } ?? 0) + 1
         return (position, reads.count)
     }
 
-    private func next(_ reviewID: String?, _ success: Bool) {
-        if let reviewID { reviews[reviewID] = success }
-        if index + 1 >= steps.count {
-            onFinish(reviews)
+    private func next(from position: Int, success: Bool = true) {
+        guard !leaving, !highlighting, position == index, steps.indices.contains(position) else { return }
+        if let lesson {
+            guard model.answerLesson(lesson, at: position, success: success, hasPlus: store.lessonAccess) else {
+                leaving = true
+                onClose()
+                return
+            }
         } else {
-            withAnimation(.easeInOut(duration: 0.25)) { index += 1 }
+            switch steps[position] {
+            case .pick(_, .some(let id)), .read(_, .some(let id)):
+                model.answerReview(id, success: success)
+            default: break
+            }
+        }
+        if case .pick = steps[position] {
+            // Persist before the highlight so even an immediate exit retains this step.
+            highlighting = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { advance(from: position) }
+        } else {
+            advance(from: position)
+        }
+    }
+
+    private func advance(from position: Int) {
+        guard !leaving, position == index else { return }
+        if index + 1 >= steps.count {
+            leaving = true
+            onFinish()
+        } else {
+            highlighting = false
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { advanced += 1 }
         }
     }
 }
@@ -132,7 +134,9 @@ struct SessionView: View {
     var onClose: () -> Void
 
     @EnvironmentObject private var model: AppModel
-    @State private var steps: [Step] = []
+    @EnvironmentObject private var store: Store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var lesson: LessonRun?
     @State private var finished = false
 
     var body: some View {
@@ -140,19 +144,24 @@ struct SessionView: View {
             Palette.background.ignoresSafeArea()
             if finished {
                 FinishView(plan: plan, onClose: onClose)
-            } else if !steps.isEmpty {
+            } else if let lesson {
                 StepRunner(title: L.t("Unit \(plan.unit) · \(plan.index + 1)/3", "Ünite \(plan.unit) · \(plan.index + 1)/3"),
-                           steps: steps, unit: plan.unit,
+                           steps: lesson.steps, unit: plan.unit,
                            known: Curriculum.knownLetters(throughUnit: plan.unit - 1).union(sessionLetters),
-                           onFinish: { reviews in
-                               model.finish(plan, reviews: reviews)
-                               withAnimation(.easeInOut(duration: 0.3)) { finished = true }
+                           lesson: lesson,
+                           onFinish: {
+                               withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { finished = true }
                            },
                            onClose: onClose)
             }
         }
         .onAppear {
-            if steps.isEmpty { steps = StepPlanner.steps(for: plan, progress: model.progress) }
+            guard lesson == nil, !finished else { return }
+            guard let started = model.beginLesson(plan, hasPlus: store.lessonAccess) else { onClose(); return }
+            lesson = started
+        }
+        .onChange(of: store.lessonAccess) { _, allowed in
+            if !finished && !Access.isOpen(plan, hasPlus: allowed) { onClose() }
         }
     }
 
@@ -175,10 +184,12 @@ struct ReglazeView: View {
                 VStack(spacing: 18) {
                     Spacer()
                     Mascot(size: 96, happy: true)
-                    Text(L.t("Bright again.", "Yine parlak."))
+                    Text(model.dueCount > 0 ? L.t("Round complete.", "Bu tur tamam.") : L.t("Bright again.", "Yine parlak."))
                         .font(Face.display(32)).foregroundStyle(Palette.ink)
-                    Text(L.t("The tiles you got right come back later; the others come back sooner.",
-                             "Doğru bildiğin karolar daha sonra, diğerleri daha erken geri gelir."))
+                    Text(model.dueCount > 0
+                         ? L.t("More tiles are ready in your courtyard.", "Avluda tekrar edebileceğin başka karolar var.")
+                         : L.t("The tiles you got right come back later. The others come back sooner.",
+                               "Doğru bildiğin karolar daha sonra, diğerleri daha erken geri gelir."))
                         .font(Face.ui(16, weight: .regular)).foregroundStyle(Palette.ink2)
                         .multilineTextAlignment(.center)
                     Spacer()
@@ -198,8 +209,8 @@ struct ReglazeView: View {
             } else {
                 StepRunner(title: L.t("Re-glaze", "Tekrar"), steps: steps, unit: model.progress.finishedUnits.max() ?? 1,
                            known: Set(model.progress.learnedLetters),
-                           onFinish: { results in
-                               model.finishReglaze(results)
+                           onFinish: {
+                               model.finishReglaze(count: steps.count)
                                withAnimation(Motion.reglaze) { done = true }
                            },
                            onClose: onClose)
@@ -224,31 +235,40 @@ struct FinishView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Spacer()
-            Mascot(size: 104, happy: true)
-                .scaleEffect(shown ? 1 : 0.8)
-                .opacity(shown ? 1 : 0)
-            Text(unitDone ? L.t("Unit \(plan.unit) is set.", "Ünite \(plan.unit) tamam.") : L.t("Session done.", "Oturum bitti."))
-                .font(Face.display(34)).foregroundStyle(Palette.ink)
-            if unitDone, let unit {
-                Text(L.t("You can now read \(unit.readableWords.formatted()) of the 20,000 most common Persian words.",
-                         "Artık en sık kullanılan 20.000 Farsça kelimeden \(unit.readableWords.formatted()) tanesini okuyabilirsin."))
-                    .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center)
-            } else if !plan.newLetters.isEmpty {
-                HStack(spacing: 12) {
-                    ForEach(plan.newLetters.reversed(), id: \.self) { char in
-                        TileView(glyph: String(char), size: 64, state: .learned)
+            VStack(spacing: 18) {
+                Spacer()
+                Mascot(size: 104, happy: true)
+                    .scaleEffect(shown ? 1 : 0.8)
+                    .opacity(shown ? 1 : 0)
+                Text(unitDone ? L.t("Unit \(plan.unit) is set.", "Ünite \(plan.unit) tamam.") : L.t("Session done.", "Oturum bitti."))
+                    .font(Face.display(34)).foregroundStyle(Palette.ink)
+                if unitDone && model.nextSession == nil {
+                    Text(L.t("All 32 letters are set. Your first message is waiting in the courtyard.",
+                             "32 harf tamam. İlk mesajın Avlu’da seni bekliyor."))
+                        .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
+                } else if unitDone, let unit {
+                    Text(L.t("You now know the letters in \(unit.readableWords.formatted()) of the 20,000 most common Persian words.",
+                             "En sık kullanılan 20.000 Farsça kelimenin \(unit.readableWords.formatted()) tanesindeki tüm harfleri tanıyorsun."))
+                        .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
+                } else if !plan.newLetters.isEmpty {
+                    HStack(spacing: 12) {
+                        ForEach(plan.newLetters.reversed(), id: \.self) { char in
+                            TileView(glyph: String(char), size: 64, state: .learned)
+                        }
                     }
+                    Text(L.t("New tiles set in your courtyard.", "Yeni karolar avluna yerleşti."))
+                        .font(Face.ui(16, weight: .regular)).foregroundStyle(Palette.ink2)
                 }
-                Text(L.t("New tiles set in your courtyard.", "Yeni karolar avluna yerleşti."))
-                    .font(Face.ui(16, weight: .regular)).foregroundStyle(Palette.ink2)
+                Text(L.t("This week: \(min(model.progress.sessionsThisWeek(), 3)) of 3 sessions. Missed a day? Nothing breaks.",
+                         "Bu hafta: 3 oturumdan \(min(model.progress.sessionsThisWeek(), 3)). Bir gün kaçtı mı? Hiçbir şey bozulmaz."))
+                    .font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
+                    .multilineTextAlignment(.center)
+                Spacer()
             }
-            Text(L.t("This week: \(min(model.progress.sessionsThisWeek(), 3)) of 3 sessions. Missed a day? Nothing breaks.",
-                     "Bu hafta: 3 oturumdan \(min(model.progress.sessionsThisWeek(), 3)). Bir gün kaçtı mı? Hiçbir şey bozulmaz."))
-                .font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
-                .multilineTextAlignment(.center)
-            Spacer()
+            .multilineTextAlignment(.center)
+            .lessonViewport(alignment: .center)
             Button(L.t("Back to the courtyard", "Avluya dön"), action: onClose)
                 .buttonStyle(PrimaryButtonStyle())
         }

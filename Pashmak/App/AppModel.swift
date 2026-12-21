@@ -32,9 +32,41 @@ final class AppModel: ObservableObject {
     }
 
     private func save() {
+        #if DEBUG
+        // Screenshot fixtures are not the learner's real progress.
+        guard Demo.screen == nil else { return }
+        #endif
         if let data = try? JSONEncoder().encode(progress) {
             try? data.write(to: url, options: .atomic)
         }
+    }
+
+    func finishOnboarding(_ reason: Reason) {
+        var updated = progress
+        updated.reason = reason
+        updated.onboardingDone = true
+        progress = updated
+    }
+
+    func answerListening(_ card: ListeningCard, choice: Word) -> Bool {
+        var updated = progress
+        guard updated.answerListening(card, choice: choice) else { return false }
+        progress = updated
+        return true
+    }
+
+    func finishReplay(_ reading: ReadingPassage, showing reply: ReadingReply?) {
+        var updated = progress
+        if updated.finishReplay(reading, showing: reply) { progress = updated }
+    }
+
+    func finishReading(_ reading: ReadingPassage, hasPlus: Bool) {
+        var updated = progress
+        if updated.finishReading(reading, hasPlus: hasPlus) {
+            progress = updated
+            Analytics.signal("reading_complete", ["reading": reading.id])
+        }
+        Task { await Reminders.reschedule(progress) }
     }
 
     var nextSession: SessionPlan? { progress.nextSession() }
@@ -44,25 +76,35 @@ final class AppModel: ObservableObject {
     /// Every tile that is due now; a re-glaze takes up to six at a time.
     var dueCount: Int { progress.dueReviews(limit: .max).count }
 
-    func finish(_ session: SessionPlan, reviews: [String: Bool]) {
-        let unitsBefore = progress.finishedUnits
-        var updated = progress
-        for (id, success) in reviews { updated.record(reviewOf: id, success: success) }
-        updated.complete(session)
-        progress = updated
-        Analytics.signal("session_complete", ["session": session.id])
-        if progress.finishedUnits.count > unitsBefore.count {
-            Analytics.signal("unit_complete", ["unit": String(session.unit)])
-        }
-        Task { await Reminders.reschedule(progress) }
+    /// Save each due tile immediately, even if the learner exits halfway.
+    func answerReview(_ id: String, success: Bool) {
+        progress.record(reviewOf: id, success: success)
     }
 
-    func finishReglaze(_ results: [String: Bool]) {
-        var updated = progress
-        for (id, success) in results { updated.record(reviewOf: id, success: success) }
-        updated.sessionDates.append(Date())
-        progress = updated
-        Analytics.signal("reglaze_done", ["items": String(results.count)])
+    func beginLesson(_ session: SessionPlan, hasPlus: Bool) -> LessonRun? {
+        var copy = progress
+        guard let run = copy.beginLesson(session, hasPlus: hasPlus) else { return nil }
+        if progress != copy { progress = copy }
+        return run
+    }
+
+    func answerLesson(_ run: LessonRun, at position: Int, success: Bool, hasPlus: Bool) -> Bool {
+        var copy = progress
+        guard copy.answerLesson(run, at: position, success: success, hasPlus: hasPlus) else { return false }
+        progress = copy
+        if copy.isDone(run.plan) {
+            Analytics.signal("session_complete", ["session": run.plan.id])
+            if run.plan.closingLine != nil {
+                Analytics.signal("unit_complete", ["unit": String(run.plan.unit)])
+            }
+            Task { await Reminders.reschedule(progress) }
+        }
+        return true
+    }
+
+    func finishReglaze(count: Int) {
+        progress.sessionDates.append(Date())
+        Analytics.signal("reglaze_done", ["items": String(count)])
         Task { await Reminders.reschedule(progress) }
     }
 

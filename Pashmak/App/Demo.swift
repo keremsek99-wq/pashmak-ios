@@ -16,7 +16,7 @@ enum Demo {
         progress.reason = .family
         progress.name = defaults.string(forKey: "demoName") ?? "Sara"
         progress.nameInPersian = NameSpelling.persian(for: progress.name)
-        let sessions = defaults.integer(forKey: "demoSessions")
+        let sessions = screen == "session" ? 1 : defaults.integer(forKey: "demoSessions")
         // By default done a few days ago, so the first tiles are due and show as faded; -demoDaysAgo 0 keeps them bright.
         let daysAgo = defaults.object(forKey: "demoDaysAgo") == nil ? 6 : defaults.integer(forKey: "demoDaysAgo")
         let start = Date().addingTimeInterval(-Double(daysAgo) * 86_400)
@@ -25,21 +25,37 @@ enum Demo {
             progress.complete(next, now: start.addingTimeInterval(-Double(sessions - done) * 3_600))
             done += 1
         }
+        // Examples: -demoSessions 24 -demoReadings 5 -demoPlus YES
+        // or -demoCoreOnly YES to leave every optional reading available.
+        let count = max(0, defaults.integer(forKey: "demoReadings"))
+        let onlyCore = defaults.bool(forKey: "demoCoreOnly")
+        let route = ReadingCatalog.all.filter { !onlyCore || $0.session <= 3 }
+        for item in route.prefix(count) {
+            _ = progress.finishReading(item, hasPlus: true, now: start)
+        }
         return progress
     }
 }
 
 struct DemoRoot: View {
     var screen: String
+    @State private var seeded = false
     @EnvironmentObject private var model: AppModel
 
     private var unit: CourseUnit { Curriculum.units[4] }
     private var khane: Word { Curriculum.units[4].words[0] }
 
     var body: some View {
-        content
-            .background(Palette.background.ignoresSafeArea())
-            .onAppear { model.progress = Demo.progress() }
+        Group {
+            if seeded { content }
+            else { Palette.background.ignoresSafeArea() }
+        }
+        .background(Palette.background.ignoresSafeArea())
+        .onAppear {
+            guard !seeded else { return }
+            model.progress = Demo.progress()
+            seeded = true
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -59,7 +75,8 @@ struct DemoRoot: View {
         case "finish": FinishView(plan: Curriculum.sessions(for: 2)[2]) {}
         case "namecard": NameCardView()
         case "settings": SettingsView()
-        case "session": SessionView(plan: Curriculum.sessions(for: 1)[1]) {}
+        case "session":
+            SessionView(plan: Curriculum.sessions(for: 1, reason: .family)[1]) {}
         case "nowruz": NowruzView()
         default: HomeView()
         }

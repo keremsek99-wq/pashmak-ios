@@ -18,10 +18,7 @@ enum Reminders {
         let due = items.contains { ReviewSchedule.isDue($0, now: now) } ? now : ReviewSchedule.nextDue(items, after: now)
         guard let due else { return }
         let calendar = Calendar.current
-        var fire = calendar.date(bySettingHour: 19, minute: 0, second: 0, of: due) ?? due
-        if fire <= now.addingTimeInterval(60 * 60) {
-            fire = calendar.date(byAdding: .day, value: 1, to: fire) ?? fire
-        }
+        guard let fire = ReviewSchedule.reminderDate(due: due, now: now, calendar: calendar) else { return }
         let content = UNMutableNotificationContent()
         content.title = L.t("A few tiles are fading", "Birkaç karo soluyor")
         content.body = L.t("Two minutes of re-glazing keeps them bright.", "İki dakikalık tekrar onları parlak tutar.")

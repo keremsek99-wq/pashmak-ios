@@ -118,13 +118,24 @@ struct NameCard: View {
             Text(persian.isEmpty ? "…" : persian)
                 .font(Face.persian(64, weight: 700))
                 .foregroundStyle(Color(hex: 0x13254A))
-                .lineLimit(1)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.4)
             Text(latin)
                 .font(Face.display(24))
+                .multilineTextAlignment(.center)
                 .foregroundStyle(Color(hex: 0x13254A))
             if letterCount > 0 && letterCount <= 10 {
-                WordTilesView(word: persian, size: 40)
+                // Export has 312 pt. A 320 pt preview has 232 pt, including
+                // up to ten 6 pt gaps after non-joining letters.
+                ViewThatFits(in: .horizontal) {
+                    WordTilesView(word: persian, size: 40)
+                    WordTilesView(word: persian, size: 32)
+                    WordTilesView(word: persian, size: 28)
+                    WordTilesView(word: persian, size: 24)
+                    WordTilesView(word: persian, size: 20)
+                    WordTilesView(word: persian, size: 17)
+                }
                 Text(L.t("\(letterCount) letters, read right to left", "\(letterCount) harf, sağdan sola okunur"))
                     .font(Face.ui(13, weight: .medium))
                     .foregroundStyle(Color(hex: 0x4A5470))

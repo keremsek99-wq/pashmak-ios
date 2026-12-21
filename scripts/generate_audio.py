@@ -2,7 +2,7 @@
 """Generate one spoken clip per letter name, word and line, with the two Persian neural voices.
 
 Reads the Persian strings out of PashmakKit (Curriculum.swift for words, spoken forms and lines;
-Script.swift for letter names), asks Azure AI Speech for an MP3 of each, and writes them to
+Script.swift for letter names, ReadingCatalog.swift and CoursePrompts.swift for additional lines), asks Azure AI Speech for an MP3 of each, and writes them to
 Pashmak/Audio as <voice>_<code points>.mp3, the name Speaker.clipName builds. Existing clips are
 kept, so a re-run only fills gaps. Never prints the key.
 
@@ -39,8 +39,11 @@ def read(name):
 def items():
     curriculum = read("Curriculum.swift") + read("Nowruz.swift")
     script = read("Script.swift")
+    readings = read("ReadingCatalog.swift")
     texts = re.findall(r'(?:Word|Line)\(\s*"([^"]+)"', curriculum)
     texts += re.findall(r'spoken:\s*"([^"]+)"', curriculum)
+    texts += re.findall(r'^\s*(?:text|spoken):\s*"([^"]+)"', readings, re.MULTILINE)
+    texts += re.findall(r'preview = Line\("([^"]+)"', read("CoursePrompts.swift"))
     letters = re.findall(r'spokenName:\s*"([^"]+)"', script)
     ordered, seen = [], set()
     for text in texts:

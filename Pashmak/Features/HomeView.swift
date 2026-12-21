@@ -6,9 +6,21 @@ struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var store: Store
 
-    @State private var running: SessionPlan?
+    private enum Destination: Identifiable {
+        case lesson(SessionPlan)
+        case message(ReadingPassage)
+
+        var id: String {
+            switch self {
+            case .lesson(let plan): return plan.id
+            case .message(let reading): return reading.id
+            }
+        }
+    }
+
+    @State private var running: Destination?
+    @State private var offer = PlusReturn<Destination>()
     @State private var reglazing = false
-    @State private var paywall = false
     @State private var nameCard = false
     @State private var settings = false
     @State private var letterSheet: LetterItem?
@@ -20,11 +32,29 @@ struct HomeView: View {
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
 
-    private var hasPlus: Bool {
-        #if DEBUG
-        if Demo.plus { return true }
-        #endif
-        return store.hasPlus
+    private var hasPlus: Bool { store.lessonAccess }
+
+    private func open(_ destination: Destination) {
+        guard running == nil, !offer.isPresented else { return }
+        let allowed: Bool
+        switch destination {
+        case .lesson(let plan):
+            guard model.nextSession?.id == plan.id else { return }
+            allowed = Access.isOpen(plan, hasPlus: hasPlus)
+        case .message(let reading):
+            guard model.progress.canRead(reading, hasPlus: true) else { return }
+            allowed = model.progress.canRead(reading, hasPlus: hasPlus)
+        }
+        if allowed {
+            running = destination
+        } else {
+            offer.present(destination)
+        }
+    }
+
+    private func resumeAfterUnlock() {
+        // Recheck both entitlement and the current lesson/reading route.
+        if let target = offer.take(hasPlus: hasPlus) { open(target) }
     }
 
     var body: some View {
@@ -47,15 +77,24 @@ struct HomeView: View {
             .padding(.horizontal, 20)
         }
         .background(Palette.background.ignoresSafeArea())
-        .fullScreenCover(item: $running) { plan in
-            SessionView(plan: plan) { running = nil }
-                .environmentObject(model)
+        .fullScreenCover(item: $running) { destination in
+            switch destination {
+            case .lesson(let plan):
+                SessionView(plan: plan) { running = nil }
+            case .message(let reading):
+                ReadingSessionView(passage: reading) { running = nil }
+            }
         }
         .fullScreenCover(isPresented: $reglazing) {
             ReglazeView { reglazing = false }
         }
-        .fullScreenCover(isPresented: $paywall) {
-            PaywallView(context: .locked) { paywall = false }
+        .fullScreenCover(isPresented: Binding(
+            get: { offer.isPresented },
+            set: { if !$0 { offer.close(unlocked: false) } }
+        ), onDismiss: resumeAfterUnlock) {
+            PaywallView(context: .locked, onUnlock: { offer.close(unlocked: true) }) {
+                offer.close(unlocked: false)
+            }
         }
         .sheet(isPresented: $nameCard) { NameCardView() }
         .sheet(isPresented: $settings) { SettingsView() }
@@ -109,16 +148,23 @@ struct HomeView: View {
     }
 
     private var board: some View {
-        LazyVGrid(columns: columns, spacing: 8) {
+        let learned = Set(model.progress.learnedLetters)
+        return LazyVGrid(columns: columns, spacing: 8) {
             ForEach(Curriculum.allLetters, id: \.self) { char in
                 let state = model.state(of: char)
                 Button {
                     if case .locked = state { return }
                     letterSheet = LetterItem(char: char)
                 } label: {
-                    TileView(glyph: String(char), size: 50, state: state)
+                    // Keep the six-column board. A 50 pt tile can exceed its cell on narrow phones.
+                    GeometryReader { cell in
+                        TileView(glyph: String(char), size: min(50, cell.size.width), state: state)
+                    }
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: 50)
                 }
                 .buttonStyle(.plain)
+                .disabled(!learned.contains(char))
                 .accessibilityLabel(label(for: char, state: state))
             }
         }
@@ -178,8 +224,12 @@ struct HomeView: View {
                     Text(L.t("Join, read, and finish the unit with a real line.", "Birleştir, oku ve üniteyi gerçek bir cümleyle bitir."))
                         .font(Face.ui(16, weight: .medium)).foregroundStyle(Palette.ink)
                 }
-                Button(open ? L.t("Start session", "Oturumu başlat") : L.t("Open Pashmak Plus", "Pashmak Plus'ı aç")) {
-                    if open { running = next } else { paywall = true }
+                let draft = model.progress.lessonDraft
+                let action = draft?.id == next.id && draft?.hasProgress == true
+                    ? L.t("Continue session", "Oturuma devam et")
+                    : L.t("Start session", "Oturumu başlat")
+                Button(open ? action : L.t("Open Pashmak Plus", "Pashmak Plus'ı aç")) {
+                    self.open(.lesson(next))
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 if !open {
@@ -189,15 +239,9 @@ struct HomeView: View {
             }
             .card()
         } else {
-            VStack(spacing: 10) {
-                Mascot(size: 72, happy: true)
-                Text(L.t("All 32 letters are set.", "32 harfin hepsi yerinde."))
-                    .font(Face.display(26)).foregroundStyle(Palette.ink)
-                Text(L.t("Keep re-glazing to keep them bright.", "Parlak kalmaları için tekrar etmeye devam et."))
-                    .font(Face.ui(15, weight: .regular)).foregroundStyle(Palette.ink2)
+            CourtyardReadings(progress: model.progress, hasPlus: hasPlus) { reading in
+                open(.message(reading))
             }
-            .frame(maxWidth: .infinity)
-            .card()
         }
     }
 

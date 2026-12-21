@@ -12,17 +12,45 @@ enum Links {
 struct PaywallView: View {
     enum Context { case onboarding, locked }
 
-    var context: Context
-    var onClose: () -> Void
+    let context: Context
+    private let onClose: () -> Void
+    private let onUnlock: () -> Void
+
+    init(context: Context, onUnlock: (() -> Void)? = nil, onClose: @escaping () -> Void) {
+        self.context = context
+        self.onUnlock = onUnlock ?? onClose
+        self.onClose = onClose
+    }
 
     @EnvironmentObject private var store: Store
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var plan: Store.Plan = .yearly
+    @State private var didClose = false
+    @State private var didAppear = false
+
+    private func closeOnce(unlocked: Bool) {
+        guard !didClose else { return }
+        didClose = true
+        if unlocked { onUnlock() } else { onClose() }
+    }
 
     private var paidUnits: [CourseUnit] { Curriculum.units.filter { $0.id > Access.freeUnits } }
     private var paidLetters: Int { paidUnits.flatMap(\.letters).filter(Script.countsAsLetter).count }
+    private var readingCount: Int { ReadingCatalog.all.count }
     private var paidWords: Int { paidUnits.reduce(0) { $0 + $1.words.count } }
 
-    private var showsTrial: Bool { plan == .yearly && store.trialEligible }
+    private var offersFreeWeek: Bool { demo || (!store.hasPlus && store.trialEligible) }
+    private var showsTrial: Bool { plan == .yearly && offersFreeWeek }
+
+    // If a partial response omits the selected plan, keep the selection and
+    // expose the existing retry action. Never silently switch the offer.
+    private var missingPlan: Bool {
+        guard !demo, !store.hasPlus, store.products[plan] == nil else { return false }
+        switch store.phase {
+        case .ready, .failed, .unavailable: return true
+        case .loading, .purchasing, .pending: return false
+        }
+    }
 
     /// Debug screenshot mode shows the working USD prices, since a simulator launched from a script has no StoreKit file.
     private var demo: Bool {
@@ -49,7 +77,7 @@ struct PaywallView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                CloseButton(action: onClose)
+                CloseButton(action: { closeOnce(unlocked: false) })
             }
             .padding(.horizontal, 8)
             ScrollView {
@@ -58,10 +86,12 @@ struct PaywallView: View {
                         .font(Face.display(32))
                         .foregroundStyle(Palette.ink)
                     VStack(alignment: .leading, spacing: 12) {
-                        benefit(glyph: "پ", L.t("All 32 letters in their 4 forms", "32 harfin hepsi, 4 biçimiyle"))
+                        benefit(glyph: "پ", context == .onboarding
+                            ? L.t("The first \(Access.freeSessionCount) sessions are free. Close to start.", "İlk \(Access.freeSessionCount) ders ücretsiz. Kapatıp başlayabilirsin.")
+                            : L.t("All forms of all 32 letters", "32 harfin tüm yazılış biçimleri"))
                         benefit(glyph: "خونه", L.t("Written and spoken Persian, side by side", "Yazı Farsçası ve konuşma Farsçası yan yana"))
-                        benefit(glyph: "۸", L.t("Units 3 to 8: \(paidLetters) more letters, \(paidWords) words, 6 real lines",
-                                                 "Ünite 3–8: \(paidLetters) harf daha, \(paidWords) kelime, 6 gerçek cümle"))
+                        benefit(glyph: "۸", L.t("Units 3 to 8: \(paidLetters) more letters, \(paidWords) words. Then \(readingCount) short readings.",
+                                                 "Ünite 3–8: \(paidLetters) harf daha, \(paidWords) kelime. Ardından \(readingCount) kısa okuma."))
                     }
                     if showsTrial { timeline }
                     VStack(spacing: 10) {
@@ -69,7 +99,7 @@ struct PaywallView: View {
                         planRow(.monthly)
                         planRow(.lifetime)
                     }
-                    if store.phase == .unavailable && !demo {
+                    if missingPlan {
                         Text(L.t("Plans could not load. Check your connection and try again.",
                                  "Planlar yüklenemedi. Bağlantını kontrol edip tekrar dene."))
                             .font(Face.ui(14, weight: .regular))
@@ -77,7 +107,7 @@ struct PaywallView: View {
                         Button(L.t("Try again", "Tekrar dene")) { Task { await store.load() } }
                             .buttonStyle(QuietButtonStyle())
                     }
-                    if case .failed(let message) = store.phase {
+                    if !missingPlan, case .failed(let message) = store.phase {
                         Text(message).font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.pomegranate)
                     }
                     if store.phase == .pending {
@@ -88,38 +118,64 @@ struct PaywallView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 12)
+                if dynamicTypeSize.isAccessibilitySize { checkout }
             }
-            VStack(spacing: 8) {
-                Button(store.hasPlus ? L.t("You have Plus", "Plus açık") : ctaTitle) {
-                    Task {
-                        if await store.buy(plan) { onClose() }
-                    }
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(!demo && (store.products[plan] == nil || store.phase == .purchasing || store.hasPlus))
-                Text(finePrint)
-                    .font(Face.ui(12, weight: .regular))
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 18) {
-                    Button(L.t("Restore Purchases", "Satın alımları geri yükle")) {
-                        Task {
-                            await store.restore()
-                            if store.hasPlus { onClose() }
-                        }
-                    }
-                    Link(L.t("Terms", "Koşullar"), destination: Links.terms)
-                    Link(L.t("Privacy", "Gizlilik"), destination: Links.privacy)
-                }
-                .buttonStyle(QuietButtonStyle())
-                .font(Face.ui(13, weight: .semibold))
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
+            if !dynamicTypeSize.isAccessibilitySize { checkout }
         }
         .background(Palette.background.ignoresSafeArea())
-        .onAppear { Analytics.signal("paywall_view", ["context": context == .onboarding ? "onboarding" : "locked"]) }
+        .onAppear {
+            if !demo && store.hasPlus {
+                closeOnce(unlocked: true)
+                return
+            }
+            guard !didAppear else { return }
+            didAppear = true
+            if !demo { store.beginOffer() }
+            Analytics.signal("paywall_view", ["context": context == .onboarding ? "onboarding" : "locked"])
+        }
+        .onChange(of: store.hasPlus) { _, unlocked in
+            // Only the visible offer may act on a verified purchase, restore or
+            // approval. An old purchase task never closes a later presentation.
+            if unlocked && !demo { closeOnce(unlocked: true) }
+        }
+    }
+
+    // Keep the footer fixed at normal sizes. In larger accessibility sizes the
+    // terms and restore action must fit without pushing the offers offscreen.
+    private var footerLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 18))
+    }
+
+    private var checkout: some View {
+        VStack(spacing: 8) {
+            Button(store.hasPlus ? L.t("You have Plus", "Plus açık") : ctaTitle) {
+                guard !demo else { return }
+                let selected = plan
+                Task { if !didClose { await store.buy(selected) } }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(!demo && !store.canBuy(plan))
+            Text(finePrint)
+                .font(Face.ui(12, weight: .regular))
+                .foregroundStyle(Palette.ink2)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            footerLayout {
+                Button(L.t("Restore Purchases", "Satın alımları geri yükle")) {
+                    guard !demo else { return }
+                    Task { if !didClose { await store.restore() } }
+                }
+                .disabled(!store.canRestore)
+                Link(L.t("Terms", "Koşullar"), destination: Links.terms)
+                Link(L.t("Privacy", "Gizlilik"), destination: Links.privacy)
+            }
+            .buttonStyle(QuietButtonStyle())
+            .font(Face.ui(13, weight: .semibold))
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
     }
 
     private var ctaTitle: String {
@@ -131,7 +187,7 @@ struct PaywallView: View {
         let yearly = price(.yearly)
         let monthly = price(.monthly)
         switch plan {
-        case .yearly where store.trialEligible:
+        case .yearly where offersFreeWeek:
             return L.t("Free for 7 days, then \(yearly) a year. Cancel in Settings at least 24 hours before day 7 and you pay nothing.",
                        "7 gün ücretsiz, sonra yıllık \(yearly). 7. günden en az 24 saat önce Ayarlar'dan iptal edersen hiç ödemezsin.")
         case .yearly:
@@ -161,8 +217,8 @@ struct PaywallView: View {
 
     private var timeline: some View {
         HStack(alignment: .top, spacing: 8) {
-            step(L.t("Today", "Bugün"), L.t("Everything opens", "Her şey açılır"), first: true)
-            step(L.t("Day 5", "5. gün"), L.t("We remind you", "Hatırlatırız"))
+            step(L.t("Today", "Bugün"), L.t("Plus is active", "Plus açılır"), first: true)
+            step(L.t("Day 5", "5. gün"), L.t("Reminder if allowed", "İzinle hatırlatma"))
             step(L.t("Day 7", "7. gün"), L.t("Trial ends", "Deneme biter"))
         }
         .card(padding: 14)
@@ -218,7 +274,7 @@ struct PaywallView: View {
 
     private func title(_ p: Store.Plan) -> String {
         switch p {
-        case .yearly: return store.trialEligible ? L.t("Yearly · 7 days free", "Yıllık · 7 gün ücretsiz") : L.t("Yearly", "Yıllık")
+        case .yearly: return offersFreeWeek ? L.t("Yearly · 7 days free", "Yıllık · 7 gün ücretsiz") : L.t("Yearly", "Yıllık")
         case .monthly: return L.t("Monthly", "Aylık")
         case .lifetime: return L.t("Lifetime · pay once", "Ömür boyu · tek ödeme")
         }

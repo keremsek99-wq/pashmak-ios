@@ -20,15 +20,25 @@ final class Store: ObservableObject {
     @Published private(set) var products: [Plan: Product] = [:]
     @Published private(set) var hasPlus = false
     @Published private(set) var activePlan: Plan?
-    @Published private(set) var trialEligible = true
+    @Published private(set) var trialEligible = false
     @Published private(set) var phase: Phase = .loading
+    @Published private(set) var restoring = false
+
+    var lessonAccess: Bool {
+        #if DEBUG
+        if Demo.screen != nil && Demo.plus { return true }
+        #endif
+        return hasPlus
+    }
 
     private var updates: Task<Void, Never>?
+    private var refreshTask: Task<Void, Never>?
+    private var refreshAgain = false
 
     init() {
         updates = Task { [weak self] in
             for await update in Transaction.updates {
-                if case .verified(let t) = update {
+                if case .verified(let t) = update, Plan(rawValue: t.productID) != nil {
                     await t.finish()
                     await self?.refresh()
                 }
@@ -37,67 +47,139 @@ final class Store: ObservableObject {
         Task { await load() }
     }
 
+    deinit { updates?.cancel() }
+
+    private var loadingProducts = false
+
     func load() async {
+        guard !loadingProducts, phase != .purchasing, phase != .pending else { return }
+        loadingProducts = true
+        defer { loadingProducts = false }
+        phase = .loading
+        trialEligible = false
         await refresh()
         do {
             let found = try await Product.products(for: Plan.allCases.map(\.rawValue))
             var map: [Plan: Product] = [:]
             for p in found { if let plan = Plan(rawValue: p.id) { map[plan] = p } }
-            products = map
-            if let yearly = map[.yearly], let sub = yearly.subscription {
+            // The paywall describes exactly seven free days. Eligibility on its own
+            // doesn't tell us whether the current storefront offers that trial.
+            if let sub = map[.yearly]?.subscription, let offer = sub.introductoryOffer,
+               offer.paymentMode == .freeTrial,
+               (offer.period.unit == .week && offer.period.value == 1) ||
+               (offer.period.unit == .day && offer.period.value == 7) {
                 trialEligible = await sub.isEligibleForIntroOffer
             }
+            products = map
             phase = map.isEmpty ? .unavailable : .ready
         } catch {
+            products = [:]
             phase = .unavailable
         }
     }
 
+    /// The scene, transaction listener and purchase flow can all refresh at
+    /// once. Discard a superseded snapshot and let every caller await the
+    /// same final scan before acting on hasPlus.
     func refresh() async {
-        var access = false
-        var plan: Plan?
-        for await entitlement in Transaction.currentEntitlements {
-            guard case .verified(let t) = entitlement, t.revocationDate == nil, let p = Plan(rawValue: t.productID) else { continue }
-            if let exp = t.expirationDate, exp < Date() { continue }
-            access = true
-            plan = p
+        if let refreshTask {
+            refreshAgain = true
+            await refreshTask.value
+            return
         }
-        hasPlus = access
-        activePlan = plan
+        let worker = Task { @MainActor in
+            repeat {
+                self.refreshAgain = false
+                var plan: Plan?
+                for await entitlement in Transaction.currentEntitlements {
+                    guard case .verified(let t) = entitlement, t.revocationDate == nil,
+                          !t.isUpgraded, let p = Plan(rawValue: t.productID) else { continue }
+                    if let exp = t.expirationDate, exp <= Date() { continue }
+                    // Keep subscription management available if lifetime also exists.
+                    if plan == nil || p != .lifetime { plan = p }
+                }
+                guard !self.refreshAgain else { continue }
+                self.activePlan = plan
+                self.hasPlus = plan != nil
+                if self.hasPlus && self.phase == .pending { self.phase = .ready }
+            } while self.refreshAgain
+            self.refreshTask = nil
+        }
+        refreshTask = worker
+        await worker.value
     }
 
-    func buy(_ plan: Plan) async -> Bool {
-        guard let product = products[plan], phase != .purchasing else { return false }
+    /// A declined Ask to Buy request may never deliver a transaction.
+    /// A fresh visit allows an explicit retry. Approval is still observed
+    /// by the app-wide listener and never inferred from this UI reset.
+    func beginOffer() {
+        if phase == .pending { phase = .ready }
+    }
+
+    var canRestore: Bool { !restoring && phase != .purchasing }
+
+    func canBuy(_ plan: Plan) -> Bool {
+        guard !restoring, !hasPlus, products[plan] != nil else { return false }
+        switch phase {
+        case .ready, .failed: return true
+        case .loading, .unavailable, .purchasing, .pending: return false
+        }
+    }
+
+    func buy(_ plan: Plan) async {
+        guard canBuy(plan), let product = products[plan] else { return }
         let startsTrial = plan == .yearly && trialEligible
         phase = .purchasing
         do {
             switch try await product.purchase() {
             case .success(let result):
-                if case .verified(let t) = result {
-                    await t.finish()
-                    if startsTrial { await TrialReminder.schedule() }
-                    await refresh()
-                    phase = .ready
-                    Analytics.signal(startsTrial ? "trial_start" : "purchase", ["plan": plan.rawValue])
-                    return true
+                guard case .verified(let t) = result, t.productID == plan.rawValue else {
+                    phase = .failed(L.t("The purchase could not be verified.", "Satın alma doğrulanamadı."))
+                    return
                 }
-                phase = .failed(L.t("The purchase could not be verified.", "Satın alma doğrulanamadı."))
+                await t.finish()
+                await refresh()
+                guard hasPlus, t.revocationDate == nil, !t.isUpgraded,
+                      t.expirationDate.map({ $0 > Date() }) ?? true else {
+                    phase = .failed(L.t("Plus could not be confirmed. Try Restore Purchases.",
+                                        "Plus doğrulanamadı. Satın alımları geri yüklemeyi dene."))
+                    return
+                }
+                phase = .ready
+                let trial = startsTrial && t.offerType == .introductory
+                if trial { trialEligible = false }
+                Analytics.signal(trial ? "trial_start" : "purchase", ["plan": plan.rawValue])
+                if trial { await TrialReminder.schedule(from: t.purchaseDate) }
             case .pending:
-                phase = .pending
+                phase = hasPlus ? .ready : .pending
             case .userCancelled:
                 phase = .ready
             @unknown default:
                 phase = .ready
             }
+        } catch StoreKitError.userCancelled {
+            phase = .ready
         } catch {
             phase = .failed(error.localizedDescription)
         }
-        return false
     }
 
     func restore() async {
-        try? await AppStore.sync()
+        guard canRestore else { return }
+        restoring = true
+        defer { restoring = false }
+        var errorMessage: String?
+        do {
+            try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            return
+        } catch {
+            errorMessage = error.localizedDescription
+        }
         await refresh()
+        guard !hasPlus, phase != .pending, phase != .loading else { return }
+        phase = .failed(errorMessage ?? L.t("No active Plus purchase was found.",
+                                            "Etkin bir Plus satın alımı bulunamadı."))
     }
 
     func price(_ plan: Plan, fallback: String) -> String {
