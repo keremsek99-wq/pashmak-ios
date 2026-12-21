@@ -1,0 +1,129 @@
+name: Pashmak reading voices
+on:
+  push:
+    branches: ['audio/readings-1-1-201']
+    paths: ['.github/workflows/reading-voices.yml']
+
+concurrency:
+  group: pashmak-reading-audio-201
+  cancel-in-progress: false
+permissions:
+  contents: write
+
+jobs:
+  voices:
+    if: github.repository == 'keremsek99-wq/pashmak-ios' && github.ref == 'refs/heads/audio/readings-1-1-201' && github.event.before == 'e2a88cb171f28465fb553b9c547dcbb8974d535a' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+      - name: Validate inventory and render missing Persian voices
+        id: render
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          python3 -B -u - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import time
+          import urllib.error
+          import urllib.request
+          from xml.sax.saxutils import escape
+
+          def require(cond, error):
+              if not cond:
+                  raise SystemExit(error)
+
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+
+          require(sha(Path('scripts/generate_audio.py').read_bytes()) == '04dda748cbc0c4c784b73260930c260492508dc07fcc2a03721577a14b770ef6', 'Generator changed')
+          from scripts import generate_audio as g
+
+          class Locked(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          urllib.request.install_opener(urllib.request.build_opener(Locked()))
+          root = Path(g.OUT)
+          table = root / 'manifest.json'
+          manifest = json.loads(table.read_text(encoding='utf-8'))
+          before = {g.clip_name(v,t):n for t,voices in manifest.items() for v,n in voices.items()}
+          def check_originals():
+              stamp = ''.join(name + ':' + sha((root/name).read_bytes()) + '\n' for name in sorted(before))
+              require(sha(stamp.encode()) == 'a7e2b796a2de22947588b20532239b139444034ea1d3cb4dea591bed80d7dbef', 'Baseline audio changed')
+
+          require(len(before) == 264 and set(before) == {p.name for p in root.glob('*.mp3')}, 'Unexpected baseline')
+          check_originals()
+          tasks = [(t, v, g.clip_name(v, t)) for t, letter in g.items() if t not in manifest and not letter for v in g.VOICES]
+          stamp = ''.join(sorted(name + '\n' for t,v,name in tasks))
+          require(sha(stamp.encode()) == 'ff8eeab39ab5fe99e215e71f6593d2557a5e973615c2aa606fa11d0c73fccf49', 'Wrong selection')
+          require(len(tasks) == len({p for t,v,p in tasks}) == 450, 'Unexpected count')
+          cost = sum(len(f"<prosody rate='{g.RATE}'>{escape(t)}</prosody>") for t,v,p in tasks)
+          require(cost == 29708, 'Unexpected character count')
+          print('AUDIO validated 264 originals and 450 targets, SSML text budget',cost)
+          if os.getenv('VALIDATE_ONLY') == '1':
+              raise SystemExit(0)
+          key = os.environ.pop('AZURE_SPEECH_KEY', '')
+          region = os.environ.pop('AZURE_SPEECH_REGION', '').strip()
+          require(key and re.fullmatch('[a-z0-9-]+',region), 'Missing Azure configuration')
+          made = 0
+          try:
+              for text,voice,name in tasks:
+                  out = root / name
+                  require(not out.exists() and len(name.encode()) <= 230,'Refusing overwrite')
+                  for attempt in range(6):
+                      try:
+                          data = g.synthesize(key, region, g.VOICES[voice], text, False)
+                          break
+                      except urllib.error.HTTPError as error:
+                          if error.code != 429 or attempt == 5:
+                              raise SystemExit('AUDIO stopped at HTTP ' + str(error.code)) from None
+                          delay = error.headers.get('Retry-After','')
+                          time.sleep(min(65,max(4,int(delay))) if delay.isdigit() else 12 * (attempt + 1))
+                      except Exception:
+                          raise SystemExit('AUDIO transport failure, no automatic resubmission') from None
+                  require(1024 < len(data) < 220000 and (data[:3]==b'ID3' or data[:1]==b'\xff'), 'Bad audio response')
+                  tmp = out.with_suffix('.part')
+                  tmp.write_bytes(data)
+                  tmp.replace(out)
+                  manifest.setdefault(text,{})[voice]=len(data)
+                  made += 1
+                  if made % 25 == 0:
+                      print('AUDIO produced',made)
+                  time.sleep(0.12)
+          finally:
+              if made:
+                  tmp = table.with_suffix('.new')
+                  tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True)+'\n', encoding='utf-8')
+                  tmp.replace(table)
+              check_originals()
+          require(made == 450 and len(manifest)==373 and len(list(root.glob('*.mp3')))==714, 'Incomplete batch')
+          print('AUDIO complete, originals unchanged')
+          PY
+      - name: Retain generated audio for verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pashmak-reading-voices
+          path: |
+            Pashmak/Audio/*.mp3
+            Pashmak/Audio/manifest.json
+          retention-days: 2
+      - name: Commit the complete set to the isolated audio branch
+        if: always() && steps.render.outcome == 'success'
+        run: |
+          set -euo pipefail
+          test "$(find Pashmak/Audio -maxdepth 1 -name '*.mp3' | wc -l)" -eq 714
+          git add -- Pashmak/Audio/*.mp3 Pashmak/Audio/manifest.json
+          test "$(git diff --cached --name-only | wc -l)" -eq 451
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'feat: add the two Persian voices for 112 readings and the lesson preview'
+          git push origin HEAD:refs/heads/audio/readings-1-1-201
