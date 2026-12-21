@@ -1,182 +1,102 @@
-name: Pashmak reading audio verification
+name: Pashmak isolated voice comparison
 on:
   push:
     branches: ['audio/readings-1-1-201']
-  workflow_dispatch:
+    paths: ['.github/workflows/reading-voices.yml']
+
+concurrency:
+  group: pashmak-reading-audio-201
+  cancel-in-progress: false
 permissions:
   contents: read
+
 jobs:
-  check:
-    if: github.ref == 'refs/heads/audio/readings-1-1-201'
-    runs-on: macos-26
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Unit tests
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.5.app
-          swift test --package-path PashmakKit
-      - name: Generate Xcode project
-        run: |
-          brew install xcodegen
-          xcodegen generate
-      - name: Unsigned Release build
-        run: |
-          set -euo pipefail
-          xcodebuild -quiet -project Pashmak.xcodeproj -scheme Pashmak -configuration Release \
-            -destination 'generic/platform=iOS' -derivedDataPath "${RUNNER_TEMP}/dd" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
-      - name: Check the actual Release bundle and read all clips with AVFoundation
-        run: |
-          export APP="${RUNNER_TEMP}/dd/Build/Products/Release-iphoneos/Pashmak.app"
-          python3 -B - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          from scripts import generate_audio as g
-          root = Path(g.OUT)
-          app = Path(os.environ['APP'])
-          manifest = json.loads((root/'manifest.json').read_text())
-          expected = {(t,v) for t, letter in g.items() for v in ([g.LETTER_VOICE] if letter else g.VOICES)}
-          assert len(expected)==714 and len(manifest)==373
-          assert {(t,v) for t,vs in manifest.items() for v in vs}==expected
-          names = {g.clip_name(v,t) for t,v in expected}
-          assert names == {p.name for p in app.glob('*.mp3')} == {p.name for p in root.glob('*.mp3')}
-          for t,v in expected:
-              k = g.clip_name(v,t)
-              assert (app/k).stat().st_size==manifest[t][v]
-              assert (app/k).read_bytes() == (root/k).read_bytes()
-          print("BUNDLE checked 714 exact files including 450 additions")
-          PY
-          cat > "$RUNNER_TEMP/read-audio.swift" <<'SWIFT'
-          import Foundation
-          import AVFoundation
-          let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["APP"]!)
-          let files = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
-              .filter { $0.pathExtension == "mp3" }
-          precondition(files.count == 714)
-          for url in files {
-              try autoreleasepool {
-                  let input = try AVAudioFile(forReading: url)
-                  let format = input.processingFormat
-                  let frameCount = AVAudioFrameCount(input.length)
-                  let audio = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount)!
-                  try input.read(into: audio)
-                  precondition(audio.frameLength > 0)
-                  let samples = UnsafeBufferPointer(start: audio.floatChannelData![0], count: Int(audio.frameLength))
-                  precondition(samples.contains { abs($0) > 0.005 })
-              }
-          }
-          print("AUDIO verified 714 non-silent files with AVFoundation")
-          SWIFT
-          xcrun swift "$RUNNER_TEMP/read-audio.swift"
-      - name: Debug simulator build
-        run: |
-          set -euo pipefail
-          xcodebuild -quiet -project Pashmak.xcodeproj -scheme Pashmak -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "${RUNNER_TEMP}/dd" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
-      - name: Check English and Turkish reading controls in the simulator
-        run: |
-          set -euo pipefail
-          export APP="${RUNNER_TEMP}/dd/Build/Products/Debug-iphonesimulator/Pashmak.app"
-          DEVICE=$(python3 - <<'PY'
-          import subprocess, json
-          items=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
-          devices=[d for key,ds in items.items() if 'iOS' in key for d in ds if d['name'].startswith('iPhone')]
-          assert devices
-          print(min(devices,key=lambda d: (d['name'] not in ('iPhone 16 Pro','iPhone 17 Pro'),d['name']))['udid'])
-          PY
-          )
-          trap 'xcrun simctl shutdown "$DEVICE" || true' EXIT
-          xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl install "$DEVICE" "$APP"
-          BUNDLE=com.keremsekerci.pashmak
-          mkdir -p "$RUNNER_TEMP/screens"
-          capture() {
-            xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" \
-              -AppleLanguages "($1)" -AppleLocale "$2" -demoScreen readingAudio -demoPassage "$3"
-            sleep 5
-            xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screens/$1-$3.png"
-          }
-          capture tr tr_TR p01s1
-          capture en en_US p16s4
-          xcrun simctl ui "$DEVICE" appearance dark
-          capture tr tr_TR p10s4
-          capture en en_US p14s7
-      - name: Retain simulator captures
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: reading-ui
-          path: ${{ runner.temp }}/screens/*.png
-          retention-days: 2
-          if-no-files-found: warn
-  worksheet:
-    if: github.ref == 'refs/heads/audio/readings-1-1-201'
+  voices:
+    if: github.repository == 'keremsek99-wq/pashmak-ios' && github.ref == 'refs/heads/audio/readings-1-1-201' && github.event.before == '9bbcbfabda0d3fe0b64d7efce7ce847a889bd701' && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Build offline MP3 review page
+      - name: Create only the 16 comparison clips, no retries or in-place changes
+        id: render
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
-          python3 scripts/reading_review/build.py
-          python3 scripts/reading_review/build.py --check
-      - name: Verify the eight priority pairs offline
-        run: |
-          python3 -m venv "$RUNNER_TEMP/review-test"
-          source "$RUNNER_TEMP/review-test/bin/activate"
-          python -m pip install -q playwright==1.56.0
-          python - <<'PY'
-          """Offline regression test of the self-contained listening worksheet."""
-          from playwright.sync_api import sync_playwright
-          import pathlib,shutil
-          root=pathlib.Path.cwd()
-          with sync_playwright() as p:
-              browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
-              page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
-              page.set_default_timeout(6500)
-              errors=[]
-              page.on("pageerror",lambda e:errors.append(str(e)))
-              page.context.set_offline(True)
-              page.goto((root/'scripts/reading_review/Pashmak-Ses-Kontrolu.html').as_uri())
-              page.locator('#listen[aria-pressed="true"]').wait_for()
-              audio=page.locator('#pair audio')
-              for w in (320,375,390,430,820,1250):
-                  page.set_viewport_size({'width':w,'height':845})
-                  assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),w
-              page.set_viewport_size({'width':390,'height':844})
-              page.screenshot(path=str(root/'priority.png'),full_page=True)
-              print("Responsive layout, clips on first priority page:",audio.count())
-              assert audio.count()==4
-              if audio.count()>0:
-                  assert audio.count()==4
-                  for n in range(8):
-                      assert audio.count()==4
-                      for i in range(4):
-                          a=audio.nth(i)
-                          a.evaluate("a => a.play()")
-                          page.wait_for_function("i => document.querySelectorAll('#pair audio')[i].currentTime > .07",arg=i)
-                          assert page.evaluate("Array.from(document.querySelectorAll('audio')).filter(a=>!a.paused).length")==1
-                          assert a.evaluate('a=>a.duration')>0.2
-                      if n<7: page.locator('#next').click()
-                  print('32 real offline playback starts and exclusive playback passed')
-              page.locator('#listen').click()
-              assert page.locator('#group').is_visible()
-              assert page.locator('#clips').inner_text().startswith("450 / 450")
-              print('REVIEW all 450 clips embedded')
-              assert not errors, errors
-              browser.close()
+          python3 -B -u - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import time
+          import urllib.error
+          import urllib.request
+          from xml.sax.saxutils import escape
+
+          def require(cond, error):
+              if not cond:
+                  raise SystemExit(error)
+
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+
+          require(sha(Path('scripts/generate_audio.py').read_bytes()) == '04dda748cbc0c4c784b73260930c260492508dc07fcc2a03721577a14b770ef6', 'Generator changed')
+          from scripts import generate_audio as g
+
+          class Locked(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          urllib.request.install_opener(urllib.request.build_opener(Locked()))
+          root = Path(g.OUT)
+          require(sha((root / 'manifest.json').read_bytes()) == 'ce9792b5cfb64fa3cb7be45d95c18292aaa33b1c2e697a02496287da9562340c', 'Baseline changed')
+          from scripts.reading_review.build import build_data
+          groups = {g['id']:g['forms'][1]['text'] for g in build_data()['groups'] if len(g['forms'])==2}
+          variants = {
+              "p10s1": "من این گُل و واسه تو فرستادم.",
+              "p10s4": "این گُل و واسه خواهَرِت فرستادم.",
+              "p06s4": "داداشم این عکس و تو باغ گرفت.",
+              "p10s3": "این کتاب و واسه تو فرستادم. دلم برات تنگ شده.",
+              "p13s5": "سیب و کیلویی می‌فروشین یا دونه ای؟",
+              "p15s2": "صبحونه با چاییه. شیر و جدا سفارش بدین.",
+              "p05s3": "جمعه واسه چای میای خونه‌یه عمه؟",
+              "p05s6": "خاله جون، این بار میای خونه‌یه ما؟",
+          }
+          require(len(variants) == 8 and all(v != groups[k] for k,v in variants.items()), 'Wrong number of targets')
+          require(tuple(g.VOICES)==('dilara','farid'), 'Unexpected voices')
+          targets = [(k,v,t) for k,t in variants.items() for v in g.VOICES]
+          chars = sum(len(f"<prosody rate='{g.RATE}'>{escape(t)}</prosody>") for _,_,t in targets)
+          require(len(targets)==16 and chars<=1500, 'Over budget')
+          print('AUDIO rendered-text character budget incl. prosody',chars)
+          if os.getenv('VALIDATE_ONLY')=='1':
+              raise SystemExit(0)
+          key = os.environ.pop('AZURE_SPEECH_KEY', '')
+          region = os.environ.pop('AZURE_SPEECH_REGION', '').strip()
+          require(key and re.fullmatch('[a-z0-9-]+',region), 'Missing Azure configuration')
+          folder = Path('comparison')
+          folder.mkdir()
+          for i, (k,v,t) in enumerate(targets):
+              require(i < 16, 'Too many attempts')
+              try:
+                  data = g.synthesize(key, region, g.VOICES[v], t, False)
+              except urllib.error.HTTPError as error:
+                  raise SystemExit('AUDIO HTTP '+str(error.code)) from None
+              except Exception:
+                  raise SystemExit('AUDIO transport error, not retrying') from None
+              require(1024 < len(data) < 220000 and (data[:3]==b'ID3' or data[:1]==b'\xff'), 'Invalid response')
+              (folder / (k+'-'+v+'.mp3')).write_bytes(data)
+              time.sleep(.45)
+          print('AUDIO ready for comparison',len(list(folder.glob('*.mp3'))))
           PY
-      - name: Keep the review page and mobile capture
+      - name: Keep the 16 candidates for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reading-worksheet
-          path: |
-            scripts/reading_review/Pashmak-Ses-Kontrolu.html
-            priority.png
+          name: reading-comparison
+          path: comparison/*.mp3
           retention-days: 2
+          if-no-files-found: error
