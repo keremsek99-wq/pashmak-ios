@@ -89,14 +89,14 @@ struct PaywallView: View {
                         benefit(glyph: "پ", context == .onboarding
                             ? L.t("The first \(Access.freeSessionCount) sessions are free. Close to start.", "İlk \(Access.freeSessionCount) ders ücretsiz. Kapatıp başlayabilirsin.",
                                 de: "Die ersten \(Access.freeSessionCount) Einheiten sind kostenlos. Schließen und loslegen.",
-                                ru: "Первые занятия бесплатны: \(Access.freeSessionCount). Закройте, чтобы начать.",
+                                ru: "Первые \(Localized.russianCount(Access.freeSessionCount, "занятие", "занятия", "занятий")) бесплатны. Закройте, чтобы начать.",
                                 es: "Las primeras \(Access.freeSessionCount) sesiones son gratis. Cierra para empezar.",
                                 fr: "Les \(Access.freeSessionCount) premières séances sont gratuites. Ferme pour commencer.")
                             : L.t("All forms of all 32 letters", "32 harfin tüm yazılış biçimleri"))
                         benefit(glyph: "خونه", L.t("Written and spoken Persian, side by side", "Yazı Farsçası ve konuşma Farsçası yan yana"))
                         benefit(glyph: "۸", L.t("Units 3 to 8: \(paidLetters) more letters, \(paidWords) words. Then \(readingCount) short readings.", "Ünite 3–8: \(paidLetters) harf daha, \(paidWords) kelime. Ardından \(readingCount) kısa okuma.",
                             de: "Lektion 3 bis 8: \(paidLetters) weitere Buchstaben, \(paidWords) Wörter. Danach \(readingCount) kurze Lesetexte.",
-                            ru: "Разделы 3–8: ещё букв — \(paidLetters), слов — \(paidWords). Затем коротких текстов — \(readingCount).",
+                            ru: "Разделы 3–8: ещё \(Localized.russianCount(paidLetters, "буква", "буквы", "букв")) и \(Localized.russianCount(paidWords, "слово", "слова", "слов")). Затем \(Localized.russianCount(readingCount, "короткий текст", "коротких текста", "коротких текстов")).",
                             es: "Unidades 3 a 8: \(paidLetters) letras más y \(paidWords) palabras. Luego, \(readingCount) lecturas breves.",
                             fr: "Unités 3 à 8 : \(paidLetters) lettres de plus, \(paidWords) mots. Puis \(readingCount) lectures courtes."))
                     }
@@ -149,10 +149,28 @@ struct PaywallView: View {
 
     // Keep the footer fixed at normal sizes. In larger accessibility sizes the
     // terms and restore action must fit without pushing the offers offscreen.
-    private var footerLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 18))
+    /// Restore, Terms and Privacy on one line when they fit, stacked otherwise (large text, long languages).
+    @ViewBuilder private var footer: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 4) { footerLinks }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { footerLinks.lineLimit(1) }
+                VStack(spacing: 4) { footerLinks }
+            }
+        }
+    }
+
+    @ViewBuilder private var footerLinks: some View {
+        // Short form of Restore Purchases here: next to Terms and Privacy the meaning is clear.
+        Button(L.t("Restore Purchases", "Satın alımları geri yükle",
+                   de: "Wiederherstellen", ru: "Восстановить", es: "Restaurar compras", fr: "Restaurer")) {
+            guard !demo else { return }
+            Task { if !didClose { await store.restore() } }
+        }
+        .disabled(!store.canRestore)
+        Link(L.t("Terms", "Koşullar"), destination: Links.terms)
+        Link(L.t("Privacy", "Gizlilik"), destination: Links.privacy)
     }
 
     private var checkout: some View {
@@ -169,15 +187,7 @@ struct PaywallView: View {
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            footerLayout {
-                Button(L.t("Restore Purchases", "Satın alımları geri yükle")) {
-                    guard !demo else { return }
-                    Task { if !didClose { await store.restore() } }
-                }
-                .disabled(!store.canRestore)
-                Link(L.t("Terms", "Koşullar"), destination: Links.terms)
-                Link(L.t("Privacy", "Gizlilik"), destination: Links.privacy)
-            }
+            footer
             .buttonStyle(QuietButtonStyle())
             .font(Face.ui(13, weight: .semibold))
         }

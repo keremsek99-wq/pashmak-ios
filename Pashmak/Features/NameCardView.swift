@@ -138,7 +138,7 @@ struct NameCard: View {
                 }
                 Text(L.t("\(letterCount) letters, read right to left", "\(letterCount) harf, sağdan sola okunur",
                     de: "\(letterCount) Buchstaben, von rechts nach links gelesen",
-                    ru: "Букв: \(letterCount), читается справа налево",
+                    ru: "\(Localized.russianCount(letterCount, "буква", "буквы", "букв")), читается справа налево",
                     es: "\(letterCount) letras, se lee de derecha a izquierda",
                     fr: "\(letterCount) lettres, à lire de droite à gauche"))
                     .font(Face.ui(13, weight: .medium))

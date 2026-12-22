@@ -33,7 +33,7 @@ r'\(name), not learned yet': dict(
 r'\(name), fading': dict(
     de=r'\(name), verblasst', ru=r'\(name), тускнеет', es=r'\(name), perdiendo brillo', fr=r'\(name), en train de pâlir'),
 r'\(due) tiles to re-glaze': dict(
-    de=r'Zum Nachglasieren: \(due)', ru=r'Плиток к повтору: \(due)',
+    de=r'Zum Nachglasieren: \(due)', ru=r'К повтору: \(Localized.russianCount(due, "плитка", "плитки", "плиток"))',
     es=r'Azulejos por reesmaltar: \(due)', fr='Carreaux à réémailler' + NB + r': \(due)'),
 r'Unit \(next.unit) · session \(next.index + 1) of 3': dict(
     de=r'Lektion \(next.unit) · Einheit \(next.index + 1) von 3', ru=r'Раздел \(next.unit) · занятие \(next.index + 1) из 3',
@@ -52,18 +52,18 @@ r'After 7+ days, you recognized \(delayed.correct) of \(delayed.total) words on 
     es=r'Después de 7 días o más, reconociste \(delayed.correct) de \(delayed.total) palabras a la primera.',
     fr=r'Après 7 jours ou plus, tu as reconnu \(delayed.correct) mots sur \(delayed.total) du premier coup.'),
 r'\(letterCount) letters, read right to left': dict(
-    de=r'\(letterCount) Buchstaben, von rechts nach links gelesen', ru=r'Букв: \(letterCount), читается справа налево',
+    de=r'\(letterCount) Buchstaben, von rechts nach links gelesen', ru=r'\(Localized.russianCount(letterCount, "буква", "буквы", "букв")), читается справа налево',
     es=r'\(letterCount) letras, se lee de derecha a izquierda', fr=r'\(letterCount) lettres, à lire de droite à gauche'),
 r'From unit \(first) · ': dict(
     de=r'Ab Lektion \(first) · ', ru=r'С раздела \(first) · ', es=r'Desde la unidad \(first) · ', fr=r'Dès l’unité \(first) · '),
 r'The first \(Access.freeSessionCount) sessions are free. Close to start.': dict(
     de=r'Die ersten \(Access.freeSessionCount) Einheiten sind kostenlos. Schließen und loslegen.',
-    ru=r'Первые занятия бесплатны: \(Access.freeSessionCount). Закройте, чтобы начать.',
+    ru=r'Первые \(Localized.russianCount(Access.freeSessionCount, "занятие", "занятия", "занятий")) бесплатны. Закройте, чтобы начать.',
     es=r'Las primeras \(Access.freeSessionCount) sesiones son gratis. Cierra para empezar.',
     fr=r'Les \(Access.freeSessionCount) premières séances sont gratuites. Ferme pour commencer.'),
 r'Units 3 to 8: \(paidLetters) more letters, \(paidWords) words. Then \(readingCount) short readings.': dict(
     de=r'Lektion 3 bis 8: \(paidLetters) weitere Buchstaben, \(paidWords) Wörter. Danach \(readingCount) kurze Lesetexte.',
-    ru=r'Разделы 3–8: ещё букв — \(paidLetters), слов — \(paidWords). Затем коротких текстов — \(readingCount).',
+    ru=r'Разделы 3–8: ещё \(Localized.russianCount(paidLetters, "буква", "буквы", "букв")) и \(Localized.russianCount(paidWords, "слово", "слова", "слов")). Затем \(Localized.russianCount(readingCount, "короткий текст", "коротких текста", "коротких текстов")).',
     es=r'Unidades 3 a 8: \(paidLetters) letras más y \(paidWords) palabras. Luego, \(readingCount) lecturas breves.',
     fr=r'Unités 3 à 8' + NB + r': \(paidLetters) lettres de plus, \(paidWords) mots. Puis \(readingCount) lectures courtes.'),
 r'Free for 7 days, then \(yearly) a year. Cancel in Settings at least 24 hours before day 7 and you pay nothing.': dict(
@@ -92,7 +92,7 @@ r'Unit \(plan.unit) is set.': dict(
     de=r'Lektion \(plan.unit) sitzt.', ru=r'Раздел \(plan.unit) пройден.', es=r'Unidad \(plan.unit) completada.', fr=r'Unité \(plan.unit) acquise.'),
 r'You now know the letters in \(unit.readableWords.formatted()) of the 20,000 most common Persian words.': dict(
     de=r'Du kennst jetzt die Buchstaben von \(unit.readableWords.formatted()) der 20.000 häufigsten persischen Wörter.',
-    ru=r'Теперь вы знаете все буквы в \(unit.readableWords.formatted()) из 20 000 самых частых персидских слов.',
+    ru=r'Теперь вы знаете все буквы в \(unit.readableWords.formatted()) из 20' + NB + r'000 самых частых персидских слов.',
     es=r'Ya conoces las letras de \(unit.readableWords.formatted()) de las 20.000 palabras persas más comunes.',
     fr=r'Tu connais maintenant les lettres de \(unit.readableWords.formatted()) des 20' + NB + r'000 mots persans les plus courants.'),
 r'This week: \(min(model.progress.sessionsThisWeek(), 3)) of 3 sessions. Missed a day? Nothing breaks.': dict(

@@ -34,6 +34,21 @@ public enum Localized {
         guard language != .en, language != .tr else { return [] }
         return texts.filter { Translations.text(for: $0, in: language) == nil }
     }
+
+    /// A Russian count with its noun in the right form: 1 буква, 3 буквы, 5 букв, 21 буква, 12 букв.
+    /// `one` is the form after 1, `few` after 2–4, `many` after 0 and 5–20.
+    public static func russianCount(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
+        let tens = abs(n) % 100, last = abs(n) % 10
+        let word: String
+        if last == 1 && tens != 11 {
+            word = one
+        } else if (2...4).contains(last) && !(12...14).contains(tens) {
+            word = few
+        } else {
+            word = many
+        }
+        return "\(n)\u{00A0}\(word)"
+    }
 }
 
 enum Translations {

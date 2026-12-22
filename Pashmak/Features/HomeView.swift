@@ -202,7 +202,7 @@ struct HomeView: View {
                 // A long break leaves many tiles due; the card names one small step, not the whole pile.
                 Text(due > 6 ? L.t("Some tiles are fading", "Bazı karolar soluyor") : L.t("\(due) tiles to re-glaze", "\(due) karo tekrar bekliyor",
                     de: "Zum Nachglasieren: \(due)",
-                    ru: "Плиток к повтору: \(due)",
+                    ru: "К повтору: \(Localized.russianCount(due, "плитка", "плитки", "плиток"))",
                     es: "Azulejos por reesmaltar: \(due)",
                     fr: "Carreaux à réémailler : \(due)"))
                     .font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)

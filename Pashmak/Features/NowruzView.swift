@@ -33,7 +33,7 @@ struct NowruzView: View {
                 .padding(.horizontal, 20)
             }
             .background(Palette.background.ignoresSafeArea())
-            .navigationTitle("Nowruz")
+            .navigationTitle(L.t("Nowruz", "Nevruz"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

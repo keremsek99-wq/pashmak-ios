@@ -54,6 +54,14 @@ final class LanguageTests: XCTestCase {
         }
     }
 
+    func testRussianCounts() {
+        let forms = [(1, "1\u{00A0}буква"), (3, "3\u{00A0}буквы"), (5, "5\u{00A0}букв"), (11, "11\u{00A0}букв"),
+                     (12, "12\u{00A0}букв"), (21, "21\u{00A0}буква"), (24, "24\u{00A0}буквы"), (112, "112\u{00A0}букв")]
+        for (n, expected) in forms {
+            XCTAssertEqual(Localized.russianCount(n, "буква", "буквы", "букв"), expected)
+        }
+    }
+
     func testSetTitlesFollowTheLanguage() {
         XCTAssertEqual(ReadingCatalog.title(for: 1, in: .en), "An invitation to tea")
         XCTAssertEqual(ReadingCatalog.title(for: 1, in: .tr), "Çay daveti")

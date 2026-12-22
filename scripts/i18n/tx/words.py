@@ -104,7 +104,7 @@ T = {
 "Happy New Year": ("Frohes neues Jahr", "С Новым годом!", "¡Feliz Año Nuevo!", "Bonne année"),
 "sprouts · rebirth": ("Sprossen · Wiedergeburt", "ростки · возрождение", "brotes · renacer", "pousses · renaissance"),
 "samanu, sweet wheat pudding · plenty": ("Samanu, süßer Weizenpudding · Fülle", "саману, сладкий пшеничный пудинг · изобилие", "samanu, dulce de trigo · abundancia", "samanu, crème de blé sucrée · abondance"),
-"oleaster fruit · love": ("Ölweidenfrucht · Liebe", "лох (джида) · любовь", "fruto del árbol del paraíso · amor", "fruit de l’olivier de Bohême · amour"),
+"oleaster fruit · love": ("Ölweidenfrucht · Liebe", "джида · любовь", "fruto del árbol del paraíso · amor", "fruit de l’olivier de Bohême · amour"),
 "garlic · health": ("Knoblauch · Gesundheit", "чеснок · здоровье", "ajo · salud", "ail · santé"),
 "apple · beauty": ("Apfel · Schönheit", "яблоко · красота", "manzana · belleza", "pomme · beauté"),
 "sumac · sunrise": ("Sumach · Sonnenaufgang", "сумах · восход", "zumaque · amanecer", "sumac · lever du soleil"),

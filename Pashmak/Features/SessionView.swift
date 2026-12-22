@@ -258,7 +258,7 @@ struct FinishView: View {
                 } else if unitDone, let unit {
                     Text(L.t("You now know the letters in \(unit.readableWords.formatted()) of the 20,000 most common Persian words.", "En sık kullanılan 20.000 Farsça kelimenin \(unit.readableWords.formatted()) tanesindeki tüm harfleri tanıyorsun.",
                         de: "Du kennst jetzt die Buchstaben von \(unit.readableWords.formatted()) der 20.000 häufigsten persischen Wörter.",
-                        ru: "Теперь вы знаете все буквы в \(unit.readableWords.formatted()) из 20 000 самых частых персидских слов.",
+                        ru: "Теперь вы знаете все буквы в \(unit.readableWords.formatted()) из 20 000 самых частых персидских слов.",
                         es: "Ya conoces las letras de \(unit.readableWords.formatted()) de las 20.000 palabras persas más comunes.",
                         fr: "Tu connais maintenant les lettres de \(unit.readableWords.formatted()) des 20 000 mots persans les plus courants."))
                         .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
