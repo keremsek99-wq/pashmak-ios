@@ -13,12 +13,23 @@ permissions:
 
 jobs:
   shots:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode 26.5
-        run: sudo xcode-select -s /Applications/Xcode_26.5.app
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          # Xcode 26.5 when the image has it, otherwise the newest Xcode 26 (macos-15 images carry 26.x).
+          app=/Applications/Xcode_26.5.app
+          if [ ! -d "$app" ]; then
+            app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          fi
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            echo "No Xcode 26 on this runner."; ls -1 /Applications | grep -i xcode || true; exit 1
+          fi
+          sudo xcode-select -s "$app"
+          xcodebuild -version
       - name: Generate project
         run: |
           brew install xcodegen
