@@ -136,7 +136,11 @@ struct NameCard: View {
                     WordTilesView(word: persian, size: 20)
                     WordTilesView(word: persian, size: 17)
                 }
-                Text(L.t("\(letterCount) letters, read right to left", "\(letterCount) harf, sağdan sola okunur"))
+                Text(L.t("\(letterCount) letters, read right to left", "\(letterCount) harf, sağdan sola okunur",
+                    de: "\(letterCount) Buchstaben, von rechts nach links gelesen",
+                    ru: "Букв: \(letterCount), читается справа налево",
+                    es: "\(letterCount) letras, se lee de derecha a izquierda",
+                    fr: "\(letterCount) lettres, à lire de droite à gauche"))
                     .font(Face.ui(13, weight: .medium))
                     .foregroundStyle(Color(hex: 0x4A5470))
             }

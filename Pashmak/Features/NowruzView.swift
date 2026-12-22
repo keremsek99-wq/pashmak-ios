@@ -86,7 +86,7 @@ struct NowruzView: View {
     private func row(_ word: Word) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(L.isTurkish ? word.meaningTR : word.meaning)
+                Text(L.t(word.meaning, word.meaningTR))
                     .font(Face.ui(15, weight: .semibold)).foregroundStyle(Palette.ink)
                 Text(Pronunciation.of(word.text) ?? "")
                     .font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.turquoise)
@@ -115,7 +115,7 @@ struct NowruzView: View {
                 .font(Face.ui(13, weight: .semibold)).foregroundStyle(Palette.ink2)
             Text(line.text).font(Face.persian(34, weight: 700)).foregroundStyle(Palette.ink)
             Text(Pronunciation.of(line.text) ?? "").font(Face.ui(16, weight: .semibold)).foregroundStyle(Palette.turquoise)
-            Text(L.isTurkish ? line.meaningTR : line.meaning).font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
+            Text(L.t(line.meaning, line.meaningTR)).font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
             HearButton(text: line.text)
         }
         .frame(maxWidth: .infinity)

@@ -87,11 +87,18 @@ struct PaywallView: View {
                         .foregroundStyle(Palette.ink)
                     VStack(alignment: .leading, spacing: 12) {
                         benefit(glyph: "پ", context == .onboarding
-                            ? L.t("The first \(Access.freeSessionCount) sessions are free. Close to start.", "İlk \(Access.freeSessionCount) ders ücretsiz. Kapatıp başlayabilirsin.")
+                            ? L.t("The first \(Access.freeSessionCount) sessions are free. Close to start.", "İlk \(Access.freeSessionCount) ders ücretsiz. Kapatıp başlayabilirsin.",
+                                de: "Die ersten \(Access.freeSessionCount) Einheiten sind kostenlos. Schließen und loslegen.",
+                                ru: "Первые занятия бесплатны: \(Access.freeSessionCount). Закройте, чтобы начать.",
+                                es: "Las primeras \(Access.freeSessionCount) sesiones son gratis. Cierra para empezar.",
+                                fr: "Les \(Access.freeSessionCount) premières séances sont gratuites. Ferme pour commencer.")
                             : L.t("All forms of all 32 letters", "32 harfin tüm yazılış biçimleri"))
                         benefit(glyph: "خونه", L.t("Written and spoken Persian, side by side", "Yazı Farsçası ve konuşma Farsçası yan yana"))
-                        benefit(glyph: "۸", L.t("Units 3 to 8: \(paidLetters) more letters, \(paidWords) words. Then \(readingCount) short readings.",
-                                                 "Ünite 3–8: \(paidLetters) harf daha, \(paidWords) kelime. Ardından \(readingCount) kısa okuma."))
+                        benefit(glyph: "۸", L.t("Units 3 to 8: \(paidLetters) more letters, \(paidWords) words. Then \(readingCount) short readings.", "Ünite 3–8: \(paidLetters) harf daha, \(paidWords) kelime. Ardından \(readingCount) kısa okuma.",
+                            de: "Lektion 3 bis 8: \(paidLetters) weitere Buchstaben, \(paidWords) Wörter. Danach \(readingCount) kurze Lesetexte.",
+                            ru: "Разделы 3–8: ещё букв — \(paidLetters), слов — \(paidWords). Затем коротких текстов — \(readingCount).",
+                            es: "Unidades 3 a 8: \(paidLetters) letras más y \(paidWords) palabras. Luego, \(readingCount) lecturas breves.",
+                            fr: "Unités 3 à 8 : \(paidLetters) lettres de plus, \(paidWords) mots. Puis \(readingCount) lectures courtes."))
                     }
                     if showsTrial { timeline }
                     VStack(spacing: 10) {
@@ -188,14 +195,23 @@ struct PaywallView: View {
         let monthly = price(.monthly)
         switch plan {
         case .yearly where offersFreeWeek:
-            return L.t("Free for 7 days, then \(yearly) a year. Cancel in Settings at least 24 hours before day 7 and you pay nothing.",
-                       "7 gün ücretsiz, sonra yıllık \(yearly). 7. günden en az 24 saat önce Ayarlar'dan iptal edersen hiç ödemezsin.")
+            return L.t("Free for 7 days, then \(yearly) a year. Cancel in Settings at least 24 hours before day 7 and you pay nothing.", "7 gün ücretsiz, sonra yıllık \(yearly). 7. günden en az 24 saat önce Ayarlar'dan iptal edersen hiç ödemezsin.",
+                de: "7 Tage kostenlos, danach \(yearly) pro Jahr. Kündigst du spätestens 24 Stunden vor Tag 7 in den Einstellungen, zahlst du nichts.",
+                ru: "7 дней бесплатно, затем \(yearly) в год. Отмените в Настройках не позднее чем за 24 часа до 7-го дня, и вы ничего не заплатите.",
+                es: "7 días gratis y luego \(yearly) al año. Cancela en Ajustes al menos 24 horas antes del día 7 y no pagarás nada.",
+                fr: "7 jours gratuits, puis \(yearly) par an. Résilie dans Réglages au moins 24 heures avant le 7e jour et tu ne paies rien.")
         case .yearly:
-            return L.t("\(yearly) a year. Renews automatically until you cancel in Settings.",
-                       "Yıllık \(yearly). Ayarlar'dan iptal edene kadar otomatik yenilenir.")
+            return L.t("\(yearly) a year. Renews automatically until you cancel in Settings.", "Yıllık \(yearly). Ayarlar'dan iptal edene kadar otomatik yenilenir.",
+                de: "\(yearly) pro Jahr. Verlängert sich automatisch, bis du in den Einstellungen kündigst.",
+                ru: "\(yearly) в год. Продлевается автоматически, пока вы не отмените в Настройках.",
+                es: "\(yearly) al año. Se renueva automáticamente hasta que canceles en Ajustes.",
+                fr: "\(yearly) par an. Se renouvelle automatiquement jusqu’à résiliation dans Réglages.")
         case .monthly:
-            return L.t("\(monthly) a month. Renews automatically until you cancel in Settings.",
-                       "Aylık \(monthly). Ayarlar'dan iptal edene kadar otomatik yenilenir.")
+            return L.t("\(monthly) a month. Renews automatically until you cancel in Settings.", "Aylık \(monthly). Ayarlar'dan iptal edene kadar otomatik yenilenir.",
+                de: "\(monthly) pro Monat. Verlängert sich automatisch, bis du in den Einstellungen kündigst.",
+                ru: "\(monthly) в месяц. Продлевается автоматически, пока вы не отмените в Настройках.",
+                es: "\(monthly) al mes. Se renueva automáticamente hasta que canceles en Ajustes.",
+                fr: "\(monthly) par mois. Se renouvelle automatiquement jusqu’à résiliation dans Réglages.")
         case .lifetime:
             return L.t("One payment. No subscription.", "Tek ödeme. Abonelik yok.")
         }
@@ -246,7 +262,11 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title(p)).font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
                     if p == .yearly, let perMonth {
-                        Text(L.t("\(perMonth) a month", "Aylık \(perMonth)"))
+                        Text(L.t("\(perMonth) a month", "Aylık \(perMonth)",
+                            de: "\(perMonth) pro Monat",
+                            ru: "\(perMonth) в месяц",
+                            es: "\(perMonth) al mes",
+                            fr: "\(perMonth) par mois"))
                             .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
                     }
                 }
@@ -254,7 +274,11 @@ struct PaywallView: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(price(p)).font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
                     if p == .yearly, let saving {
-                        Text(L.t("SAVE \(saving)%", "%\(saving) TASARRUF"))
+                        Text(L.t("SAVE \(saving)%", "%\(saving) TASARRUF",
+                            de: "\(saving) % SPAREN",
+                            ru: "ЭКОНОМИЯ \(saving)%",
+                            es: "AHORRA UN \(saving) %",
+                            fr: "ÉCONOMISE \(saving) %"))
                             .font(Face.ui(11, weight: .heavy))
                             .foregroundStyle(Palette.primaryText)
                             .padding(.horizontal, 8).padding(.vertical, 3)

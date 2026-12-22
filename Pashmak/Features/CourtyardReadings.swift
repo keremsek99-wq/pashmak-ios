@@ -15,14 +15,22 @@ struct CourtyardReadings: View {
     private var extras: [ReadingPassage] { progress.availableExtras }
 
     private func title(_ reading: ReadingPassage) -> String {
-        ReadingCatalog.title(for: reading.set, turkish: L.isTurkish)
+        ReadingCatalog.title(for: reading.set)
     }
 
     private func number(_ reading: ReadingPassage) -> String {
         if reading.session <= 3 {
-            return L.t("Reading \(reading.session) / 3", "Okuma \(reading.session) / 3")
+            return L.t("Reading \(reading.session) / 3", "Okuma \(reading.session) / 3",
+                de: "Lesetext \(reading.session) / 3",
+                ru: "Текст \(reading.session) / 3",
+                es: "Lectura \(reading.session) / 3",
+                fr: "Lecture \(reading.session) / 3")
         }
-        return L.t("Extra \(reading.session - 3) / 4", "Ek okuma \(reading.session - 3) / 4")
+        return L.t("Extra \(reading.session - 3) / 4", "Ek okuma \(reading.session - 3) / 4",
+            de: "Zusatz \(reading.session - 3) / 4",
+            ru: "Дополнительно \(reading.session - 3) / 4",
+            es: "Extra \(reading.session - 3) / 4",
+            fr: "Bonus \(reading.session - 3) / 4")
     }
 
     var body: some View {
@@ -35,7 +43,11 @@ struct CourtyardReadings: View {
         if let passage = next {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(L.t("Set \(passage.set)", "Set \(passage.set)"))
+                    Text(L.t("Set \(passage.set)", "Set \(passage.set)",
+                        de: "Set \(passage.set)",
+                        ru: "Набор \(passage.set)",
+                        es: "Serie \(passage.set)",
+                        fr: "Série \(passage.set)"))
                     Spacer()
                     Text(number(passage))
                 }
@@ -66,7 +78,11 @@ struct CourtyardReadings: View {
         } else if !history.isEmpty {
             VStack(spacing: 10) {
                 Mascot(size: 72, happy: true)
-                Text(L.t("All \(ReadingCatalog.setCount) sets complete.", "\(ReadingCatalog.setCount) set tamam."))
+                Text(L.t("All \(ReadingCatalog.setCount) sets complete.", "\(ReadingCatalog.setCount) set tamam.",
+                    de: "Alle \(ReadingCatalog.setCount) Sets geschafft.",
+                    ru: "Все наборы пройдены: \(ReadingCatalog.setCount).",
+                    es: "Las \(ReadingCatalog.setCount) series, completas.",
+                    fr: "Les \(ReadingCatalog.setCount) séries sont terminées."))
                     .font(Face.display(26)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
                 archive
@@ -80,7 +96,11 @@ struct CourtyardReadings: View {
         if hasPlus, let extra = progress.nextExtraReading, extra.id != primary.id {
             let label = progress.isReadingInProgress(extra)
                 ? L.t("Resume extra", "Ek okumaya dön")
-                : L.t("Short reading · Set \(extra.set)", "Ek okuma · Set \(extra.set)")
+                : L.t("Short reading · Set \(extra.set)", "Ek okuma · Set \(extra.set)",
+                    de: "Kurzer Lesetext · Set \(extra.set)",
+                    ru: "Короткий текст · Набор \(extra.set)",
+                    es: "Lectura breve · Serie \(extra.set)",
+                    fr: "Lecture courte · Série \(extra.set)")
             Button(label) { open(extra) }
                 .buttonStyle(QuietButtonStyle())
                 .accessibilityHint(title(extra))
@@ -100,7 +120,7 @@ struct CourtyardReadings: View {
                 }
             }
             ForEach(Array(Set(history.map(\.set))).sorted(), id: \.self) { set in
-                Menu(ReadingCatalog.title(for: set, turkish: L.isTurkish)) {
+                Menu(ReadingCatalog.title(for: set)) {
                     ForEach(history.filter { $0.set == set }) { reading in
                         let label = progress.replyPractice(for: reading) == nil
                             ? number(reading)
@@ -141,7 +161,11 @@ struct ReadingSessionView: View {
             if finished {
                 completion
             } else if permitted && !steps.isEmpty {
-                StepRunner(title: L.t("Set \(passage.set)", "Set \(passage.set)"),
+                StepRunner(title: L.t("Set \(passage.set)", "Set \(passage.set)",
+                    de: "Set \(passage.set)",
+                    ru: "Набор \(passage.set)",
+                    es: "Serie \(passage.set)",
+                    fr: "Série \(passage.set)"),
                            steps: steps, unit: Curriculum.units.last?.id ?? 1,
                            known: Set(model.progress.learnedLetters),
                            rereading: replaying, reply: reply, onFinish: finish, onClose: onClose)
@@ -187,10 +211,14 @@ struct ReadingSessionView: View {
                 Mascot(size: 104, happy: true)
                 Text(L.t("Reading complete.", "Okuma tamam."))
                     .font(Face.display(32)).foregroundStyle(Palette.ink)
-                Text(ReadingCatalog.title(for: passage.set, turkish: L.isTurkish))
+                Text(ReadingCatalog.title(for: passage.set))
                     .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
                 let count = min(3, model.progress.sessionsThisWeek())
-                Text(L.t("This week \(count)/3", "Bu hafta \(count)/3"))
+                Text(L.t("This week \(count)/3", "Bu hafta \(count)/3",
+                    de: "Diese Woche \(count)/3",
+                    ru: "На этой неделе \(count)/3",
+                    es: "Esta semana \(count)/3",
+                    fr: "Cette semaine \(count)/3"))
                     .font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
                 Spacer()
             }

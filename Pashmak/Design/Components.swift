@@ -190,7 +190,11 @@ struct StepBar: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(L.t("Step \(min(done + 1, total)) of \(total)", "Adım \(min(done + 1, total)) / \(total)"))
+        .accessibilityLabel(L.t("Step \(min(done + 1, total)) of \(total)", "Adım \(min(done + 1, total)) / \(total)",
+            de: "Schritt \(min(done + 1, total)) von \(total)",
+            ru: "Шаг \(min(done + 1, total)) из \(total)",
+            es: "Paso \(min(done + 1, total)) de \(total)",
+            fr: "Étape \(min(done + 1, total)) sur \(total)"))
     }
 }
 

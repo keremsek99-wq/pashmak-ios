@@ -92,7 +92,7 @@ struct FirstWordView: View {
                     .font(Face.persian(64, weight: 700))
                     .foregroundStyle(Palette.ink)
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                Text(L.isTurkish ? Curriculum.firstWord.meaningTR : Curriculum.firstWord.meaning)
+                Text(L.t(Curriculum.firstWord.meaning, Curriculum.firstWord.meaningTR))
                     .font(Face.ui(18, weight: .semibold))
                     .foregroundStyle(Palette.ink2)
                 HearButton(text: Curriculum.firstWord.text)
@@ -190,7 +190,11 @@ struct ReasonView: View {
     private func examples(for reason: Reason) -> String {
         let words = Curriculum.units.flatMap(\.words).filter { $0.tags.contains(reason) }.prefix(3).map(\.text)
         guard let first = reason.firstExampleUnit else { return "" }
-        let head = L.t("From unit \(first) · ", "\(first). üniteden itibaren · ")
+        let head = L.t("From unit \(first) · ", "\(first). üniteden itibaren · ",
+            de: "Ab Lektion \(first) · ",
+            ru: "С раздела \(first) · ",
+            es: "Desde la unidad \(first) · ",
+            fr: "Dès l’unité \(first) · ")
         return head + words.joined(separator: "، ") + ". " + L.t("You can change this any time.", "Bunu istediğin zaman değiştirebilirsin.")
     }
 }

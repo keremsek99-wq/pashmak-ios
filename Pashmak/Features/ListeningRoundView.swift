@@ -122,12 +122,19 @@ struct ListeningRoundView: View {
                 Text(L.t("No words due to listen to yet.", "Şu an dinleme sırası gelen kelime yok."))
                     .font(Face.display(26)).foregroundStyle(Palette.ink)
             } else {
-                Text(L.t("First choice · \(hits)/\(choices.count)", "İlk seçim · \(hits)/\(choices.count)"))
+                Text(L.t("First choice · \(hits)/\(choices.count)", "İlk seçim · \(hits)/\(choices.count)",
+                    de: "Erste Wahl · \(hits)/\(choices.count)",
+                    ru: "С первой попытки · \(hits)/\(choices.count)",
+                    es: "Primera elección · \(hits)/\(choices.count)",
+                    fr: "Premier choix · \(hits)/\(choices.count)"))
                     .font(Face.display(32)).foregroundStyle(Palette.ink)
             }
             if delayed.total > 0 {
-                Text(L.t("After 7+ days, you recognized \(delayed.correct) of \(delayed.total) words on your first choice.",
-                         "En az 7 gün sonra tekrar dinlediğin \(delayed.total) kelimenin \(delayed.correct) tanesini ilk seçimde bildin."))
+                Text(L.t("After 7+ days, you recognized \(delayed.correct) of \(delayed.total) words on your first choice.", "En az 7 gün sonra tekrar dinlediğin \(delayed.total) kelimenin \(delayed.correct) tanesini ilk seçimde bildin.",
+                    de: "Nach mindestens 7 Tagen hast du \(delayed.correct) von \(delayed.total) Wörtern beim ersten Versuch erkannt.",
+                    ru: "Спустя 7 и более дней вы узнали с первой попытки \(delayed.correct) из \(delayed.total) слов.",
+                    es: "Después de 7 días o más, reconociste \(delayed.correct) de \(delayed.total) palabras a la primera.",
+                    fr: "Après 7 jours ou plus, tu as reconnu \(delayed.correct) mots sur \(delayed.total) du premier coup."))
                     .font(Face.ui(16, weight: .medium)).foregroundStyle(Palette.ink2)
             } else {
                 Text(L.t("Words you missed can return after a day. Correct answers come back after a week.",

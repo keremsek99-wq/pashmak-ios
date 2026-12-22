@@ -145,7 +145,11 @@ struct SessionView: View {
             if finished {
                 FinishView(plan: plan, onClose: onClose)
             } else if let lesson {
-                StepRunner(title: L.t("Unit \(plan.unit) · \(plan.index + 1)/3", "Ünite \(plan.unit) · \(plan.index + 1)/3"),
+                StepRunner(title: L.t("Unit \(plan.unit) · \(plan.index + 1)/3", "Ünite \(plan.unit) · \(plan.index + 1)/3",
+                    de: "Lektion \(plan.unit) · \(plan.index + 1)/3",
+                    ru: "Раздел \(plan.unit) · \(plan.index + 1)/3",
+                    es: "Unidad \(plan.unit) · \(plan.index + 1)/3",
+                    fr: "Unité \(plan.unit) · \(plan.index + 1)/3"),
                            steps: lesson.steps, unit: plan.unit,
                            known: Curriculum.knownLetters(throughUnit: plan.unit - 1).union(sessionLetters),
                            lesson: lesson,
@@ -240,7 +244,11 @@ struct FinishView: View {
                 Mascot(size: 104, happy: true)
                     .scaleEffect(shown ? 1 : 0.8)
                     .opacity(shown ? 1 : 0)
-                Text(unitDone ? L.t("Unit \(plan.unit) is set.", "Ünite \(plan.unit) tamam.") : L.t("Session done.", "Oturum bitti."))
+                Text(unitDone ? L.t("Unit \(plan.unit) is set.", "Ünite \(plan.unit) tamam.",
+                    de: "Lektion \(plan.unit) sitzt.",
+                    ru: "Раздел \(plan.unit) пройден.",
+                    es: "Unidad \(plan.unit) completada.",
+                    fr: "Unité \(plan.unit) acquise.") : L.t("Session done.", "Oturum bitti."))
                     .font(Face.display(34)).foregroundStyle(Palette.ink)
                 if unitDone && model.nextSession == nil {
                     Text(L.t("All 32 letters are set. Your first message is waiting in the courtyard.",
@@ -248,8 +256,11 @@ struct FinishView: View {
                         .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
                 } else if unitDone, let unit {
-                    Text(L.t("You now know the letters in \(unit.readableWords.formatted()) of the 20,000 most common Persian words.",
-                             "En sık kullanılan 20.000 Farsça kelimenin \(unit.readableWords.formatted()) tanesindeki tüm harfleri tanıyorsun."))
+                    Text(L.t("You now know the letters in \(unit.readableWords.formatted()) of the 20,000 most common Persian words.", "En sık kullanılan 20.000 Farsça kelimenin \(unit.readableWords.formatted()) tanesindeki tüm harfleri tanıyorsun.",
+                        de: "Du kennst jetzt die Buchstaben von \(unit.readableWords.formatted()) der 20.000 häufigsten persischen Wörter.",
+                        ru: "Теперь вы знаете все буквы в \(unit.readableWords.formatted()) из 20 000 самых частых персидских слов.",
+                        es: "Ya conoces las letras de \(unit.readableWords.formatted()) de las 20.000 palabras persas más comunes.",
+                        fr: "Tu connais maintenant les lettres de \(unit.readableWords.formatted()) des 20 000 mots persans les plus courants."))
                         .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
                 } else if !plan.newLetters.isEmpty {
@@ -261,8 +272,11 @@ struct FinishView: View {
                     Text(L.t("New tiles set in your courtyard.", "Yeni karolar avluna yerleşti."))
                         .font(Face.ui(16, weight: .regular)).foregroundStyle(Palette.ink2)
                 }
-                Text(L.t("This week: \(min(model.progress.sessionsThisWeek(), 3)) of 3 sessions. Missed a day? Nothing breaks.",
-                         "Bu hafta: 3 oturumdan \(min(model.progress.sessionsThisWeek(), 3)). Bir gün kaçtı mı? Hiçbir şey bozulmaz."))
+                Text(L.t("This week: \(min(model.progress.sessionsThisWeek(), 3)) of 3 sessions. Missed a day? Nothing breaks.", "Bu hafta: 3 oturumdan \(min(model.progress.sessionsThisWeek(), 3)). Bir gün kaçtı mı? Hiçbir şey bozulmaz.",
+                    de: "Diese Woche: \(min(model.progress.sessionsThisWeek(), 3)) von 3 Einheiten. Einen Tag verpasst? Nichts geht kaputt.",
+                    ru: "На этой неделе: \(min(model.progress.sessionsThisWeek(), 3)) из 3 занятий. Пропустили день? Ничего страшного.",
+                    es: "Esta semana: \(min(model.progress.sessionsThisWeek(), 3)) de 3 sesiones. ¿Te saltaste un día? No pasa nada.",
+                    fr: "Séances cette semaine : \(min(model.progress.sessionsThisWeek(), 3)) sur 3. Un jour manqué ? Rien ne casse."))
                     .font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
                 Spacer()

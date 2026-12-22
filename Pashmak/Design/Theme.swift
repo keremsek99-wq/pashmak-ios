@@ -1,4 +1,5 @@
 import SwiftUI
+import PashmakKit
 import UIKit
 import CoreText
 
@@ -149,10 +150,26 @@ struct Shake: GeometryEffect {
     }
 }
 
-/// Interface text in English or Turkish. Persian content is never translated.
+/// Interface text in English, Turkish, German, Russian, Spanish or French. Persian content is never translated.
 enum L {
-    static let isTurkish: Bool = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+    static let language = AppLanguage.current
+    static let isTurkish = language == .tr
 
     /// Starts with a left-to-right mark: a sentence that opens with a Persian letter would otherwise be laid out right to left.
-    static func t(_ en: String, _ tr: String) -> String { "\u{200E}" + (isTurkish ? tr : en) }
+    /// Fixed text: German, Russian, Spanish and French come from PashmakKit's tables.
+    static func t(_ en: String, _ tr: String) -> String { "\u{200E}" + Localized.pick(en, tr, in: language) }
+
+    /// Text with values in it, so every language is written out here.
+    static func t(_ en: String, _ tr: String, de: String, ru: String, es: String, fr: String) -> String {
+        let text: String
+        switch language {
+        case .en: text = en
+        case .tr: text = tr
+        case .de: text = de
+        case .ru: text = ru
+        case .es: text = es
+        case .fr: text = fr
+        }
+        return "\u{200E}" + text
+    }
 }
