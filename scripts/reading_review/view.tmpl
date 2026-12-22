@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src data:">
+<title>Pashmak · Ses kontrolü</title>
+<style>
+/* @@license-NotoNaskhArabic@@ */
+@font-face{font-family:Naskh;src:url(data:font/ttf;base64,@@NotoNaskhArabic@@);font-weight:100 900}
+/* @@license-DMSerifDisplay-Regular@@ */
+@font-face{font-family:Display;src:url(data:font/ttf;base64,@@DMSerifDisplay-Regular@@)}
+:root{--bg:#f2f0ea;--panel:#fffdf8;--ink:#13254a;--muted:#4a5470;--line:#e0dacb;--teal:#176b6b;--red:#b3342b;--yellow:#e0a526}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1830;--panel:#172645;--ink:#f2eee4;--muted:#b4bdd3;--line:#304167;--teal:#4fc1be;--red:#f07a6e;--yellow:#e8b24a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;padding:24px 20px 60px;max-width:1060px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+button,select,textarea{min-width:0;max-width:100%;color:inherit;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+button,select{cursor:pointer;min-height:44px;font-weight:600}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.primary{color:#13254a;background:var(--yellow);border-color:transparent}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font:30px Display,Georgia,serif}
+h1 span{font:600 15px system-ui;color:var(--teal);margin-left:8px}
+header{margin-bottom:10px}
+#listen{font-size:14px;color:var(--teal)}
+#listen[aria-pressed=true]{background:var(--teal);color:var(--panel)}
+#listenHint{border-inline-start:3px solid var(--teal);padding-inline-start:12px;margin-top:14px}
+#listenHint .eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+#listenPhrase{font:550 23px/1.5 Naskh,serif}
+#listenHint p+p{margin-top:4px}
+section[data-listen=target]{box-shadow:inset 0 0 0 2px var(--teal)}
+section[data-listen] .latin{padding-bottom:0}
+section[data-listen] details{margin:2px 0 8px}
+section[data-listen] .audio{margin-top:0}
+small,.small,summary{color:var(--muted);font-size:14px}
+#info{margin:6px 0 18px}
+#info.error{color:var(--red)}
+#tally{font-size:15px;font-variant-numeric:tabular-nums}
+progress{border:0;border-radius:6px;appearance:none;display:block;width:100%;height:6px;background:var(--line);margin:8px 0}
+progress::-webkit-progress-bar{background:var(--line);border-radius:6px}
+progress::-webkit-progress-value{background:var(--teal);border-radius:6px}
+progress::-moz-progress-bar{background:var(--teal);border-radius:6px}
+nav{margin:20px 0 12px}
+#group{flex:auto}
+#item{flex:1}
+nav button{font-size:20px;line-height:1;min-width:44px}
+nav select{min-height:44px;white-space:nowrap;text-overflow:ellipsis}
+#group,#item{min-width:0}
+main,main section,#pair>*,#questions>*,.row>*{min-width:0}
+button:disabled{opacity:.45;cursor:default}
+main{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow-wrap:anywhere}
+.eyebrow{color:var(--teal);font-weight:650;font-size:14px}
+h2{font:30px/1.2 Display,Georgia,serif;margin:6px 0}
+#pair{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:24px}
+section{padding:16px;background:var(--bg);border-radius:16px;display:flex;flex-direction:column}
+.fa{font:550 30px/1.8 Naskh,serif;text-align:right;margin:14px 0 4px}
+.latin{color:var(--muted);padding-bottom:18px}
+mark{background:none;color:var(--teal);font-weight:600}
+section[data-state=revise] mark{color:var(--red)}
+section[data-state=pending] mark{color:var(--muted)}
+.controls{margin-top:auto}
+.state{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--panel);padding:4px;border-radius:14px}
+.state button{border:0;padding:6px 2px;font-size:14px}
+.state [aria-pressed=true]{color:var(--panel);background:var(--muted)}
+.state [aria-pressed=true][value=ok]{background:var(--teal)}
+.state [aria-pressed=true][value=revise]{background:var(--red)}
+textarea{resize:vertical;width:100%;display:block;margin-top:10px;min-height:74px}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:44px;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+code{font-size:12px;overflow-wrap:anywhere;display:block;user-select:all}
+.audio{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+audio{display:block;width:100%;height:44px}
+#modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--panel)}
+#modes button{font-size:15px;border:0;padding:6px 2px}
+#modes [aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#questions{margin-top:18px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+#cue{margin-top:14px}
+#cue .latin{color:var(--ink);padding:0 0 4px}
+#cue .controls{margin-top:14px}
+#cue .state{max-width:470px}
+#practice{text-align:center;margin:0 auto;max-width:580px}
+#practice h2{font-size:24px;margin:20px 0 12px}
+#practice .fa{text-align:center}
+#written{background:var(--bg);padding:18px 12px;border-radius:16px}
+#practice .latin{margin-top:8px}
+#reveal,#advance{width:100%;margin-top:14px}
+#advance{margin-top:8px}
+#reveal[aria-expanded=true]{background:var(--panel);border-color:var(--line);color:var(--ink)}
+#solution{margin-top:12px}
+#solution .fa{font-size:26px;margin:4px 0}
+#solution .eyebrow{margin-top:16px}
+#feedback{border-top:1px solid var(--line);padding-top:8px}
+#practiceLanguage{min-width:76px}
+#reviewStatus{margin-top:4px}
+#examples{padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#examples summary{font-size:15px;min-height:44px;line-height:1.45;padding:11px 0;color:var(--teal);font-weight:650;text-decoration:none}
+#phraseSearch{display:block;width:100%;min-height:44px;font:inherit;margin:12px 0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+#phraseSearch::placeholder{color:var(--muted);opacity:1}
+#matches{padding-bottom:8px}
+#phraseList{list-style:none;margin:0;padding:0;max-height:min(60vh,560px);overflow:auto;scrollbar-gutter:stable}
+#phraseList li{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:6px 18px;padding:12px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere;align-items:center}
+#phraseList .fa{font-size:25px;margin:0;line-height:1.6}
+#phraseList .latin{padding:0;text-align:right;font-size:15px}
+footer{margin:16px 0}
+@media(max-width:640px){body{padding:14px 12px 32px}h1{font-size:25px}h2{font-size:24px}main{padding:14px}section{padding:12px}.fa{font-size:27px}#pair{margin-top:16px}#group{flex:1 1 100%;width:100%}nav{gap:6px;margin-top:12px}.row{gap:6px}button,select{padding:8px}#modes button{font-size:14px}#practice h2{font-size:22px;margin:14px 0 10px}#written{padding:12px 8px}#practice .row small{flex:1;text-align:left}#reviewJump button{flex:1;font-size:14px}body{padding-bottom:max(28px,env(safe-area-inset-bottom))}#actions{display:grid;grid-template-columns:1fr 1fr;width:100%}#tally{font-size:14px}}
+</style>
+</head>
+<body>
+<noscript>Bu dosyayı JavaScript çalıştıran bir tarayıcıda aç.</noscript>
+<header>
+  <h1>Pashmak <span>Ses kontrolü</span></h1>
+  <button id="listen" aria-pressed="false" aria-controls="editor">Önce dinle · <span lang="en">Listen first</span></button>
+  <div class="row" id="actions" hidden>
+    <button id="load">Notları içe al</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="save" class="primary">Dışa aktar</button>
+  </div>
+</header>
+<div id="progressPanel" hidden>
+<p class="small" id="info" role="status">Notlar bu tarayıcıda kalır. Yedeklemek için JSON olarak dışa aktar.</p>
+<div class="row">
+  <b id="tally" aria-live="polite"></b>
+  <small id="clips"></small>
+</div>
+<progress id="meter" aria-label="İncelenen metinler"></progress>
+<p class="small" id="reviewStatus" aria-live="polite"></p>
+</div>
+<nav aria-label="Metin seçimi">
+  <select id="group" aria-label="Set seç"></select>
+  <button id="back" aria-label="Önceki okuma">←</button>
+  <select id="item" aria-label="Okuma seç"></select>
+  <button id="next" aria-label="Sonraki okuma">→</button>
+</nav>
+<div id="modes" role="group" aria-label="Görünüm">
+  <button id="review" aria-pressed="true">Kontrol</button>
+  <button id="first" aria-pressed="false">İlk okuma</button>
+  <button id="again" aria-pressed="false">Tekrar</button>
+  <button id="reply" aria-pressed="false" hidden>Yanıt dene</button>
+</div>
+<main>
+  <div class="row"><p id="heading" class="eyebrow"></p><small id="position"></small></div>
+  <div id="editor" hidden>
+    <h2 id="tr"></h2>
+    <p id="en" lang="en"></p>
+    <aside id="listenHint" hidden aria-live="polite">
+      <p class="eyebrow"><b id="listenForm"></b><bdi id="listenPhrase" lang="fa" dir="rtl"></bdi><span id="listenLatin" lang="fa-Latn"></span></p>
+      <p id="listenTR"></p>
+      <p id="listenEN" class="small" lang="en"></p>
+    </aside>
+    <div id="pair"></div>
+    <div id="questions">
+      <div>
+        <p class="eyebrow">İlk okuma</p>
+        <p id="promptTR"></p>
+        <p class="small" id="prompt" lang="en"></p>
+      </div>
+      <div id="second">
+        <p class="eyebrow">Tekrar okuma</p>
+        <p id="repeatTR"></p>
+        <p class="small" id="repeatEN" lang="en"></p>
+      </div>
+    </div>
+    <div id="cue"></div>
+  </div>
+  <div id="practice" hidden>
+    <div class="row">
+      <small>Önizleme · Yanıtlar kaydedilmez</small>
+      <select id="practiceLanguage" aria-label="Önizleme dili">
+        <option value="tr">Türkçe</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <div id="practiceContent">
+      <h2 id="ask" tabindex="-1"></h2>
+      <p id="written" class="fa" dir="rtl" lang="fa"></p>
+      <div id="solution" hidden>
+        <p id="romanized" class="latin" lang="fa-Latn"></p>
+        <b id="translation"></b>
+        <div id="conversation">
+          <p class="eyebrow" id="spokenLabel"></p>
+          <p id="spoken" class="fa" dir="rtl" lang="fa"></p>
+          <p id="spokenLatin" class="latin" lang="fa-Latn"></p>
+        </div>
+        <div id="feedback">
+          <p id="replyLabel" class="eyebrow" hidden></p>
+          <p id="fragment" class="fa" dir="rtl" lang="fa"></p>
+          <p id="replyLatin" class="latin" lang="fa-Latn" hidden></p>
+          <p id="explanation"></p>
+        </div>
+      </div>
+      <button id="reveal" class="primary" aria-expanded="false" aria-controls="solution">Anlamı göster</button>
+      <button id="advance" class="primary" hidden>Sonraki okuma</button>
+    </div>
+  </div>
+</main>
+<details id="examples">
+  <summary id="examplesTitle">Temel derslerden kısa örnekler</summary>
+  <p class="small">Bu yazılı örnekler ayrı bir başvuru listesi. Ses ve inceleme sayılarına dahil değiller.</p>
+  <input type="search" id="phraseSearch" aria-label="Kısa örneklerde ara" dir="auto" autocomplete="off" spellcheck="false" placeholder="Farsça, okunuş veya çeviri ara">
+  <p id="matches" role="status" class="small"></p>
+  <ul id="phraseList" tabindex="0" aria-label="Eşleşen kısa örnekler"></ul>
+</details>
+<footer>
+  <div class="row" id="reviewJump" hidden>
+    <button id="pending">Sıradaki bekleyen</button>
+    <button id="revise">Düzeltmelere git</button>
+  </div>
+  <details><summary>Kontrol nasıl yapılır?</summary>
+    <p class="small">“Önce dinle” ile telaffuzu özellikle kontrol edilecek 12 mesajı aç. Çerçeveli metni iki sesten de dinle. Sorun varsa ilgili metnin notuna sesi ve sözcüğü yaz. Bu sıra, kayıtlarda hata olduğu anlamına gelmez.</p>
+    <p class="small" lang="en">“Listen first” opens 12 pronunciation checks. Compare both voices in the outlined panel. Use the note below that form for the voice name and any words to check. A text rating does not approve a recording.</p>
+    <p class="small">Yazı ve konuşma biçimlerini ayrı ayrı değerlendir. Her mesajın iki sorusu ve kısa açıklaması için üçüncü bir not alanı var. İlk okuma ve Tekrar bölümlerinde kullanıcıya gösterilen metinleri anlamı açmadan deneyebilirsin. Her setin 3. ve 7. mesajında “Yanıt dene” ile kendi cevabını düşün, ardından örnek yanıtı aç. Bu örnekler ses ve kontrol sayılarına dahil değildir. Önizleme, kontrol işaretlerini değiştirmez.</p>
+    <p class="small">Notlar uygulamanın içeriğini değiştirmez. v4 dosyası eski 57 metni, v5 dosyası ayrıca ilk dört setteki 28 soru ve açıklama grubunu taşıyabilir. v6 dosyası ilk sekiz, v7 dosyası ilk on iki seti kapsar. Önceki sürümlerden not alırken 13–16. setlerin işaret ve notları korunur.</p>
+    <p class="small">Ses sayısı, uygulamanın listesiyle dosya boyutu eşleşen kayıtları gösterir. Yalnızca bu kayıtlar burada dinlenebilir. Metni uygun bulmak ses kaydını onaylamaz.</p>
+  </details>
+</footer>
+<template id="form">
+  <section>
+    <div class="row"><b></b><mark class="small"></mark></div>
+    <p class="fa" lang="fa" dir="rtl"></p>
+    <p class="latin" lang="fa-Latn"></p>
+    <p class="small cueEnglish" lang="en" hidden></p>
+    <div class="controls">
+      <div class="state" role="group">
+        <button value="pending">Bekliyor</button><button value="ok">Uygun</button><button value="revise">Düzelt</button>
+      </div>
+      <textarea maxlength="4000" rows="2" dir="auto" placeholder="Öneri veya not"></textarea>
+      <details><summary></summary></details>
+    </div>
+  </section>
+</template>
+<script type="application/json" id="catalog">@@catalog@@</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const {groups,sets,media,fingerprint,focus,focusFingerprint,original,previous,v7Archive,replies,preview,examples,listening} = JSON.parse(el("catalog").textContent);
+const allItems = groups.map((_,i)=>i);
+const priorityItems = Object.keys(listening).map(id=>groups.findIndex(g=>g.id===id));
+let listenOnly = false;
+function order() { return listenOnly ? priorityItems : allItems; }
+const forms = groups.flatMap(g => g.forms);
+const formIDs = forms.map(f=>f.id), cueIDs = Object.keys(focus);
+const schema = "pashmak-review-5", v7 = "pashmak-review-4", v6 = "pashmak-review-3", v5 = "pashmak-review-2", v4 = "pashmak-review-1";
+const archives = new Map([
+  [v7,{through:12,digest:v7Archive}],
+  [v6,{through:8,digest:previous}],
+  [v5,{through:4,digest:original}],
+  [v4,{through:4,digest:original}]
+]);
+const key = [schema,fingerprint,focusFingerprint].join(":");
+const labels = {pending:"Bekliyor",ok:"Uygun",revise:"Düzeltme"};
+const blank = ids => Object.fromEntries(ids.map(id => [id,{state:"pending", note:""}]));
+const modes = ["review","first","again","reply"];
+let index = 0, mode = "first";
+let notes = blank(formIDs), cueNotes = blank(cueIDs);
+function message(text,error=false) {
+  el("info").textContent = text;
+  el("info").classList.toggle("error",error);
+}
+function normalizeSearch(value) {
+  return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu,"")
+    .replace(/ى|ي/g,"ی").replace(/ك/g,"ک").replace(/ı/g,"i")
+    .replace(/[\u200c\u200dـ]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+const searchable = examples.map(entry=>normalizeSearch(Object.values(entry).join(" ")));
+function phraseLine(tag,lang,cls,text) {
+  const line = document.createElement(tag);
+  line.lang = lang; line.className = cls; line.textContent = text;
+  line.dir = lang === "fa" ? "rtl" : "ltr";
+  return line;
+}
+function filterPhrases() {
+  const words = normalizeSearch(el("phraseSearch").value).split(" ");
+  const hits = examples.filter((entry,i)=>words.every(word=>searchable[i].includes(word)));
+  const list = el("phraseList");
+  list.replaceChildren(...hits.map(entry=>{
+    const item = document.createElement("li");
+    const text = document.createElement("div"), translation = document.createElement("div");
+    text.append(phraseLine("p","fa","fa",entry.fa),phraseLine("p","fa-Latn","latin",entry.latin));
+    translation.append(phraseLine("p","tr","",entry.tr),phraseLine("p","en","small",entry.en));
+    item.append(text,translation);
+    return item;
+  }));
+  list.scrollTop = 0;
+  el("matches").textContent = hits.length ? hits.length + " / " + examples.length + " örnek" : "Eşleşen örnek yok.";
+}
+el("examplesTitle").textContent = "Temel dersler · " + examples.length + " kısa örnek";
+el("examples").ontoggle = ()=>{if (el("examples").open) filterPhrases();};
+el("phraseSearch").oninput = filterPhrases;
+function decodeNotes(values,ids) {
+  if (Object.keys(values).length !== ids.length) throw Error();
+  return Object.fromEntries(ids.map(id => {
+    const {state,note} = values[id];
+    if (!Object.keys(labels).includes(state) || typeof note !== "string" || note.length > 4000) throw Error();
+    return [id,{state,note}];
+  }));
+}
+function decode(text) {
+  const data = JSON.parse(text);
+  const archive = archives.get(data?.schema);
+  if (archive) {
+    const {through,digest} = archive;
+    if (data.fingerprint !== digest.fingerprint ||
+        (data.schema !== v4 && data.focusFingerprint !== digest.focusFingerprint)) throw Error();
+    const earlier = groups.filter(g => g.set <= through);
+    const oldForms = earlier.flatMap(g => g.forms.map(f => f.id));
+    const oldCues = earlier.filter(g => g.set).map(g => g.id);
+    return {version:data.schema, notes:decodeNotes(data.notes,oldForms),
+            cueNotes:data.schema === v4 ? {} : decodeNotes(data.cueNotes,oldCues)};
+  }
+  if (data?.schema !== schema || data.fingerprint !== fingerprint ||
+      data.focusFingerprint !== focusFingerprint) throw Error();
+  return {version:schema,notes:decodeNotes(data.notes,formIDs),cueNotes:decodeNotes(data.cueNotes,cueIDs)};
+}
+function applyReview(restored) {
+  // Earlier reviews cover only their own IDs. Keep all newer ratings intact.
+  Object.assign(notes,restored.notes);
+  Object.assign(cueNotes,restored.cueNotes);
+}
+function record() { return {schema, fingerprint, focusFingerprint, notes, cueNotes}; }
+function persist() {
+  try {
+    localStorage.setItem(key,JSON.stringify(record()));
+    message("Notlar bu tarayıcıya kaydedildi. Yedeklemek için dışa aktar.");
+  } catch { message("Tarayıcı kaydedemedi. Kapatmadan önce notları dışa aktar.",true); }
+}
+try {
+  const saved = localStorage.getItem(key) ||
+    Array.from(archives, ([version,{digest}]) => version === v4 ?
+      [version,digest.fingerprint] : [version,digest.fingerprint,digest.focusFingerprint])
+      .reduce((found,parts) => found || localStorage.getItem(parts.join(":")),null);
+  if (saved) {
+    const restored = decode(saved);
+    applyReview(restored);
+    if (restored.version === v4) message("v4 metin notları yüklendi. Soru ve açıklama kontrolleri boş bırakıldı.");
+    if (restored.version === v5) message("v5 notları yüklendi. 5–16. setler henüz incelenmedi.");
+    if (restored.version === v6) message("v6 notları yüklendi. 9–16. setler henüz incelenmedi.");
+    if (restored.version === v7) message("v7 notları yüklendi. 13–16. setler henüz incelenmedi.");
+  }
+} catch { message("Yerel kayıt okunamadı. Notlarını JSON dosyasından alabilirsin.",true); }
+el("load").onclick = () => el("file").click();
+el("file").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 6000000) throw Error();
+    const restored = decode(await file.text());
+    const existing = [...Object.keys(restored.notes).map(id => notes[id]),
+                      ...Object.keys(restored.cueNotes).map(id => cueNotes[id])];
+    const warning = restored.version === v4 ? "v4 dosyası eski 57 metnin notlarını değiştirecek. Sorular ve yeni setler korunacak." :
+                    restored.version === v5 ? "v5 dosyası 7. ders ve ilk dört setin notlarını değiştirecek. Yeni setler korunacak." :
+                    restored.version === v6 ? "v6 dosyası 7. ders ve ilk sekiz setin notlarını değiştirecek. Yeni setler korunacak." :
+                    restored.version === v7 ? "v7 dosyası 7. ders ve ilk on iki setin notlarını değiştirecek. Yeni setler korunacak." :
+                    "Bu dosya mevcut işaret ve notların üzerine yazılacak.";
+    if (existing.some(n => n.state !== "pending" || n.note) &&
+        !confirm(warning+" Devam edilsin mi?")) return;
+    applyReview(restored);
+    persist(); show(index);
+  } catch { message("Dosya veya metin sürümü uyuşmuyor. Mevcut notlar korunuyor.",true); }
+};
+el("save").onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({...record(),groups,sets,focus,preview},null,2)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url; link.download = "Pashmak-notlar-" + fingerprint.slice(0,8) + ".json";
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+};
+function statesFor(g) {
+  const states = g.forms.map(f => notes[f.id].state);
+  if (cueNotes[g.id]) states.push(cueNotes[g.id].state);
+  return states;
+}
+function refresh() {
+  const count = (state,items=notes) => Object.values(items).filter(n => n.state === state).length;
+  const done = forms.length - count("pending");
+  const reviewed = cueIDs.length - count("pending",cueNotes);
+  el("tally").textContent = done + " / " + forms.length + " metin · " + count("revise") + " düzeltme";
+  el("reviewStatus").textContent = reviewed + " / " + cueIDs.length + " soru ve açıklama kontrolü · " + count("revise",cueNotes) + " düzeltme";
+  el("meter").max = forms.length; el("meter").value = done;
+  for (const state of ["pending","revise"]) el(state).disabled = !order().some(i=>statesFor(groups[i]).includes(state));
+  for (const option of el("item").options) {
+    const item = groups[Number(option.value)];
+    const states = statesFor(item);
+    const flag = states.includes("revise") ? " · Düzelt" : states.includes("pending") ? "" : " · Uygun";
+    option.textContent = (listenOnly ? item.set + " · " + title(item) + " · " + listening[item.id].latin : title(item)) + flag;
+  }
+}
+function title(g) {
+  if (!g.set) return "Ders sonu";
+  return g.session > 3 ? "Ek okuma " + (g.session-3) : "Okuma " + g.session;
+}
+function panel(f) {
+  const card = el("form").content.firstElementChild.cloneNode(true);
+  const cue = focus[f.id];
+  const spoken = f.id.endsWith(".spoken");
+  const name = cue ? "Sorular ve açıklama" : listenOnly ? (spoken ? "Konuşma · Spoken" : "Yazı · Written") :
+               spoken ? "Konuşma dili" : "Yazı dili";
+  const note = cue ? cueNotes[f.id] : notes[f.id];
+  const find = s => card.querySelector(s);
+  find("b").textContent = name;
+  find(".fa").textContent = cue ? cue.quote : f.text;
+  find(".latin").textContent = cue ? cue.noteTR : f.latin;
+  if (cue) {
+    find(".latin").lang = "tr";
+    find(".cueEnglish").hidden = false;
+    find(".cueEnglish").textContent = cue.note;
+    find("details").hidden = true;
+  }
+  find(".state").setAttribute("aria-label",name+" değerlendirmesi");
+  const textarea = find("textarea");
+  textarea.setAttribute("aria-label",name+" notu");
+  textarea.value = note.note;
+  textarea.oninput = () => { note.note = textarea.value; persist(); };
+  function paint() {
+    card.dataset.state = note.state;
+    find("mark").textContent = labels[note.state];
+    for (const button of card.querySelectorAll("button"))
+      button.setAttribute("aria-pressed",String(button.value === note.state));
+  }
+  for (const button of card.querySelectorAll("button")) button.onclick = () => {
+    note.state = button.value; paint(); refresh(); persist();
+    if (note.state === "revise") textarea.focus();
+  };
+  paint();
+  if (cue) return card;
+  const audio = Object.entries(f.clips);
+  const ready = audio.filter(([,file]) => media[file]).length;
+  const details = find("details");
+  if (listenOnly) {
+    card.dataset.listen = listening[groups[index].id].target === f.id ? "target" : "compare";
+    details.open = true;
+    find(".controls").prepend(details);
+    textarea.placeholder = "Ses adı ve not · Voice and notes";
+  }
+  find("summary").textContent = (listenOnly ? "Ses · Audio · " : "Ses dosyaları · ") + ready + " / " + audio.length;
+  for (const [voice,file] of audio) {
+    const row = document.createElement("div"); row.className = "audio small";
+    const label = voice[0].toUpperCase()+voice.slice(1);
+    row.textContent = label + (media[file] ? "" : listenOnly ? " · Kayıt yok / Missing" : " · Eşleşen kayıt yok");
+    if (media[file]) {
+      const player = document.createElement("audio");
+      player.controls = true; player.preload = "none"; player.src = "data:audio/mpeg;base64," + media[file];
+      player.setAttribute("aria-label",name + " · " + label);
+      player.onplay = () => document.querySelectorAll("audio").forEach(a => {if(a !== player) a.pause();});
+      row.append(player);
+    }
+    if (!listenOnly) {
+      const code = document.createElement("code"); code.textContent = file;
+      row.append(code);
+    }
+    details.append(row);
+  }
+  return card;
+}
+function reveal(visible) {
+  const tr = el("practiceLanguage").value === "tr";
+  const g = groups[index];
+  const cue = focus[g.id];
+  const reply = mode === "reply" ? replies[g.id] : null;
+  const [written,spoken] = g.forms;
+  // Do not keep a previous translation or sample in the exercise on navigation.
+  if (!visible) el("solution").hidden = true;
+  el("romanized").textContent = visible ? written.latin : "";
+  el("translation").textContent = visible ? (tr ? g.meaningTR : g.meaning) : "";
+  el("conversation").hidden = !spoken;
+  el("spokenLabel").textContent = tr ? "Konuşmada" : "In conversation";
+  el("spoken").textContent = visible && spoken ? spoken.text : "";
+  el("spokenLatin").textContent = visible && spoken ? spoken.latin : "";
+  el("feedback").hidden = !cue;
+  el("replyLabel").hidden = el("replyLatin").hidden = !reply;
+  el("replyLabel").textContent = reply ? (tr ? "Örnek yanıt" : "Sample reply") : "";
+  el("fragment").textContent = visible && cue ? (reply ? reply.text : cue.quote) : "";
+  el("replyLatin").textContent = visible && reply ? reply.latin : "";
+  el("explanation").textContent = !visible || !cue ? "" :
+    reply ? (tr ? reply.meaningTR : reply.meaning) : (tr ? cue.noteTR : cue.note);
+  el("solution").hidden = !visible;
+  el("advance").hidden = !visible || index >= groups.length-1;
+  el("advance").textContent = tr ? "Sonraki okuma" : "Next reading";
+  el("reveal").setAttribute("aria-expanded",String(visible));
+  const openLabel = reply ? (tr ? "Örnek yanıtı gör" : "Show a reply") : (tr ? "Anlamı göster" : "Show meaning");
+  const closeLabel = reply ? (tr ? "Örnek yanıtı gizle" : "Hide reply") : (tr ? "Anlamı gizle" : "Hide meaning");
+  el("reveal").textContent = visible ? closeLabel : openLabel;
+}
+function drawPreview(g) {
+  const cue = focus[g.id], reply = replies[g.id];
+  const task = mode === "reply" ? reply : g.prompt ? g : preview;
+  const isReview = mode === "review";
+  el("editor").hidden = !isReview;
+  el("practice").hidden = isReview;
+  el("reviewJump").hidden = !isReview;
+  el("progressPanel").hidden = !isReview;
+  el("actions").hidden = !isReview;
+  for (const name of modes) {
+    el(name).setAttribute("aria-pressed",String(name === mode));
+  }
+  el("again").disabled = !cue;
+  el("reply").hidden = !reply;
+  const lang = el("practiceLanguage").value;
+  const tr = lang === "tr";
+  el("reply").textContent = tr ? "Yanıt dene" : "Reply";
+  el("reply").lang = lang;
+  el("practiceContent").lang = lang;
+  el("ask").textContent = mode === "again" && cue ? (tr ? cue.replayPromptTR : cue.replayPrompt) :
+                                                   (tr ? task.promptTR : task.prompt);
+  el("written").textContent = g.forms[0].text;
+  reveal(false);
+}
+function show(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= groups.length) return;
+  index = i;
+  const g = groups[i];
+  const cue = focus[g.id];
+  listenOnly = listenOnly && mode === "review" && !!listening[g.id];
+  const queue = order();
+  const pos = queue.indexOf(i);
+  el("listen").setAttribute("aria-pressed",String(listenOnly));
+  el("listen").textContent = listenOnly ? "Tüm okumalar · All readings" : "Önce dinle · Listen first (" + priorityItems.length + ")";
+  el("group").hidden = listenOnly;
+  el("listenHint").hidden = !listenOnly;
+  if (listenOnly) {
+    const check = listening[g.id];
+    el("listenForm").textContent = check.target.endsWith(".spoken") ? "Konuşma · Spoken" : "Yazı · Written";
+    el("listenPhrase").textContent = check.quote;
+    el("listenLatin").textContent = check.latin;
+    el("listenTR").textContent = check.tr;
+    el("listenEN").textContent = check.en;
+  }
+  if ((!cue && mode === "again") || (!replies[g.id] && mode === "reply")) mode = "first";
+  el("group").value = String(g.set);
+  el("item").replaceChildren();
+  queue.forEach(k => {
+    if (listenOnly || groups[k].set === g.set) el("item").add(new Option(title(groups[k]), k));
+  });
+  el("item").value = String(i);
+  el("back").disabled = pos === 0; el("next").disabled = pos === queue.length-1;
+  el("heading").textContent = sets[g.set] + " · " + title(g);
+  el("position").textContent = (pos+1) + " / " + queue.length;
+  el("tr").textContent = g.meaningTR; el("en").textContent = g.meaning;
+  el("promptTR").textContent = g.promptTR || preview.promptTR;
+  el("prompt").textContent = g.prompt || preview.prompt;
+  el("second").hidden = !cue;
+  el("repeatTR").textContent = cue?.replayPromptTR || "";
+  el("repeatEN").textContent = cue?.replayPrompt || "";
+  document.querySelectorAll("audio").forEach(a => {a.onplay = null; a.pause();});
+  el("pair").replaceChildren(...g.forms.map(panel));
+  el("cue").replaceChildren(...(cue ? [panel(g)] : []));
+  drawPreview(g);
+  refresh();
+  // A stable ID is safe to bookmark. Answers and notes never enter the URL.
+  const hash = "#" + g.id + (listenOnly ? "/listen" : mode === "first" ? "" : "/" + mode);
+  if (location.hash !== hash) {
+    // Some browsers refuse replaceState for local documents.
+    try { history.replaceState(null,"",hash); } catch {}
+  }
+}
+function jump(state) {
+  const queue = order(), pos = queue.indexOf(index);
+  for (let step=1;step<=queue.length;step++) {
+    const i = queue[(pos+step)%queue.length];
+    if (statesFor(groups[i]).includes(state)) {
+      show(i); document.querySelector("nav").scrollIntoView({block:"start"}); break;
+    }
+  }
+}
+sets.forEach((title,i) => el("group").add(new Option(i ? i + " · " + title : title, i)));
+el("listen").onclick = () => {
+  listenOnly = !listenOnly;
+  mode = "review";
+  show(listenOnly && !priorityItems.includes(index) ? priorityItems[0] : index);
+};
+for (const name of modes) el(name).onclick = () => {mode = name; show(index);};
+el("reveal").onclick = () => {
+  const opening = el("solution").hidden;
+  reveal(opening);
+  if (opening && mode === "reply") el("feedback").scrollIntoView({block:"nearest"});
+};
+el("advance").onclick = () => {
+  if (el("advance").hidden) return;
+  show(index+1);
+  document.querySelector("nav").scrollIntoView({block:"start"});
+  el("ask").focus({preventScroll:true});
+};
+el("practiceLanguage").onchange = () => drawPreview(groups[index]);
+el("group").onchange = e => show(groups.findIndex(g => g.set === Number(e.target.value)));
+el("item").onchange = e => show(Number(e.target.value));
+el("back").onclick = () => show(order()[order().indexOf(index)-1]);
+el("next").onclick = () => show(order()[order().indexOf(index)+1]);
+el("clips").textContent = Object.keys(media).length + " / " + forms.length*2 + " ses dosyası mevcut";
+for (const state of ["pending","revise"]) el(state).onclick = () => jump(state);
+function openAtHash() {
+  const link = /^#(u3s0|p\d{2}s[1-7])(?:\/(first|again|reply|review|listen))?$/.exec(location.hash);
+  const target = (!location.hash || location.hash === "#listen") ? priorityItems[0] : groups.findIndex(g => g.id === link?.[1]);
+  listenOnly = !location.hash || location.hash === "#listen" || (link?.[2] === "listen" && priorityItems.includes(target));
+  mode = listenOnly || (target >= 0 && link?.[2] === "listen") ? "review" : target >= 0 && link?.[2] ? link[2] : "first";
+  show(target >= 0 ? target : groups.findIndex(g => g.id === "p13s1"));
+}
+window.addEventListener("hashchange",openAtHash);
+openAtHash();
+</script>
+</body>
+</html>

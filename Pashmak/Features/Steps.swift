@@ -537,9 +537,37 @@ struct LineStep: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
-    private var audioText: String {
-        if let spoken = line.spoken, speaker.hasClip(for: spoken) { return spoken }
-        return line.text
+    @State private var playbackOwner = UUID()
+    @State private var voice = ReadingVoice()
+
+    private var audio: ReadingAudio {
+        ReadingAudio(line) { speaker.hasClip(for: $0) }
+    }
+
+    private func play(_ text: String) {
+        let paired = spokenLatin != nil && audio.canCompare
+        let alternate = paired ? voice.useAlternate(for: text) : nil
+        speaker.say(text, owner: playbackOwner, alternate: alternate)
+    }
+
+    @ViewBuilder private var playbackControls: some View {
+        let clips = audio
+        if spokenLatin != nil, let written = clips.written, let spoken = clips.spoken {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { formButtons(written, spoken) }
+                    .fixedSize(horizontal: true, vertical: false)
+                VStack(spacing: 0) { formButtons(written, spoken) }
+            }
+        } else if let text = clips.preferred {
+            HearButton(text: text, onPlay: { play(text) })
+        }
+    }
+
+    @ViewBuilder private func formButtons(_ written: String, _ spoken: String) -> some View {
+        HearButton(text: written, title: L.t("Written", "Yazı"), onPlay: { play(written) })
+            .accessibilityLabel(Text(L.t("Hear the written form", "Yazı dilini dinle")))
+        HearButton(text: spoken, title: L.t("Spoken", "Konuşma"), onPlay: { play(spoken) })
+            .accessibilityLabel(Text(L.t("Hear the spoken form", "Konuşma dilini dinle")))
     }
 
     var body: some View {
@@ -583,7 +611,7 @@ struct LineStep: View {
                                         Text(reading).font(Face.ui(15, weight: .regular)).foregroundStyle(Palette.ink2)
                                     }
                                 }
-                                HearButton(text: audioText)
+                                playbackControls
                                 if let reply {
                                     let sample = L.t("Sample reply · ", "Örnek yanıt · ")
                                     readingNote(reply.text, latin: reply.latin,
@@ -612,20 +640,30 @@ struct LineStep: View {
                 }
             }
             if revealed {
-                Button(L.t("Done", "Bitti"), action: onDone)
-                    .buttonStyle(PrimaryButtonStyle())
+                Button(L.t("Done", "Bitti")) {
+                    speaker.stopClip(ownedBy: playbackOwner)
+                    onDone()
+                }
+                .buttonStyle(PrimaryButtonStyle())
             } else {
                 let action = reply == nil ? L.t("Show meaning", "Anlamı göster") : L.t("Show a reply", "Örnek yanıtı gör")
                 Button(action) {
                     withAnimation(Motion.pick(.easeInOut(duration: 0.25), reduce: reduceMotion)) { revealed = true }
-                    if reply == nil, speaker.hasClip(for: audioText) { speaker.say(audioText) }
+                    if reply == nil, let text = audio.preferred { play(text) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
-        .onAppear { if startRevealed { revealed = true } }
+        .onAppear {
+            if startRevealed { revealed = true }
+            #if DEBUG
+            // Use the real session header and scroll area in simulator captures.
+            if Demo.screen == "readingAudio" || Demo.screen == "readingAudioReply" { revealed = true }
+            #endif
+        }
+        .onDisappear { speaker.stopClip(ownedBy: playbackOwner) }
     }
 }
 

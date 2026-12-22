@@ -53,7 +53,7 @@ Read your first Persian word in one minute. Then all 32 letters, joined tile by 
 **Keywords (94/100)**  
 `alphabet,letters,script,iran,iranian,language,beginners,words,writing,vocabulary,nowruz,tehran`
 
-**Description (1996/4000)**
+**Description (2059/4000)**
 
 ```
 Persian looks like one unbroken line until someone shows you where it breaks. بابا is two pairs of letters, and you can read it in your first minute.
@@ -84,7 +84,7 @@ FREE TO START
 Units 1 and 2 (8 letters, 20 words) are free. Pashmak Plus opens units 3 to 8: yearly with a 7-day free trial, monthly, or a one-time lifetime purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage them in your Apple ID settings.
 
 THE VOICES
-In the course, you can hear words and sentences in two AI-generated Persian voices. The new reading passages are text-based. Listening practice uses individual words.
+Words, sentences and all 112 readings are read by two AI-generated Persian voices (neural text-to-speech), the readings in both written and spoken form. They are not recordings of people. Listening practice uses individual words.
 
 PRIVATE
 No account and no ads. Your progress stays on your iPhone.
@@ -107,7 +107,7 @@ Lies dein erstes persisches Wort in einer Minute. Dann alle 32 Buchstaben, Kache
 **Keywords (95/100)**  
 `alphabet,buchstaben,iran,sprache,anfänger,wörter,vokabeln,schreiben,nowruz,teheran,kurs,lektion`
 
-**Description (2322/4000)**
+**Description (2394/4000)**
 
 ```
 Persisch sieht aus wie eine einzige durchgehende Linie, bis dir jemand zeigt, wo sie abbricht. بابا besteht aus zwei Buchstabenpaaren, und du kannst es in deiner ersten Minute lesen.
@@ -138,7 +138,7 @@ KOSTENLOS STARTEN
 Lektion 1 und 2 (8 Buchstaben, 20 Wörter) sind kostenlos. Pashmak Plus öffnet Lektion 3 bis 8: jährlich mit 7 Tagen kostenlosem Test, monatlich oder als einmaliger Kauf auf Lebenszeit. Abonnements verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums gekündigt werden. Verwalten kannst du sie in den Einstellungen deiner Apple-ID.
 
 DIE STIMMEN
-Im Kurs hörst du Wörter und Sätze mit zwei KI-generierten persischen Stimmen. Die neuen Lesetexte sind zum Selbstlesen. In den Hörübungen hörst du einzelne Wörter.
+Wörter, Sätze und alle 112 Lesetexte sprechen zwei KI-generierte persische Stimmen (neuronale Sprachsynthese), die Lesetexte in Schrift- und Umgangsform. Es sind keine Aufnahmen von Menschen. In den Hörübungen hörst du einzelne Wörter.
 
 PRIVAT
 Kein Konto, keine Werbung. Dein Fortschritt bleibt auf deinem iPhone.
@@ -161,7 +161,7 @@ Datenschutz: https://keremsek99-wq.github.io/pashmak-ios/privacy
 **Keywords (94/100)**  
 `farsi,alfabe,harfler,okuma,yazma,kelimeler,iran,dil,başlangıç,nevruz,tahran,ders,kelime,sözlük`
 
-**Description (2018/4000)**
+**Description (2069/4000)**
 
 ```
 Farsça, biri nerede koptuğunu gösterene kadar kesintisiz tek bir çizgi gibi görünür. بابا iki harf çiftinden oluşur ve onu ilk dakikanda okuyabilirsin.
@@ -192,7 +192,7 @@ Adını yaz, Farsça harflerle gör ve kart olarak paylaş.
 1. ve 2. üniteler (8 harf, 20 kelime) ücretsiz. Pashmak Plus 3–8. üniteleri açar: 7 gün ücretsiz denemeli yıllık, aylık ya da tek seferlik ömür boyu. Abonelikler, mevcut dönemin bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir. Apple Kimliği ayarlarından yönetebilirsin.
 
 SESLER
-Derslerde kelimeleri ve cümleleri yapay zekâyla üretilen iki Farsça sesle dinleyebilirsin. Yeni okuma parçaları metin olarak sunulur. Dinleme alıştırmalarında tek tek kelimeler duyarsın.
+Kelimeleri, cümleleri ve 112 okuma metninin hepsini yapay zekâyla üretilen iki Farsça ses okur (nöral metin okuma); okumaları hem yazı hem konuşma diliyle. Bunlar insan kaydı değildir. Dinleme alıştırmalarında tek tek kelimeler duyarsın.
 
 GİZLİ
 Hesap yok, reklam yok. İlerlemen iPhone'unda kalır.
@@ -215,7 +215,7 @@ Gizlilik Politikası: https://keremsek99-wq.github.io/pashmak-ios/privacy
 **Keywords (91/100)**  
 `учить,язык,буквы,письмо,слова,иран,тегеран,новруз,уроки,для начинающих,словарь,письменность`
 
-**Description (2217/4000)**
+**Description (2252/4000)**
 
 ```
 Персидский текст кажется одной сплошной линией, пока кто-нибудь не покажет, где она прерывается. بابا — это две пары букв, и вы прочитаете это слово в первую же минуту.
@@ -246,7 +246,7 @@ Pashmak учит читать по-персидски (фарси) с нуля, 
 Разделы 1 и 2 (8 букв, 20 слов) бесплатны. Pashmak Plus открывает разделы 3–8: годовая подписка с 7-дневным бесплатным периодом, месячная подписка или разовая покупка навсегда. Подписка продлевается автоматически, если её не отменить не позднее чем за 24 часа до конца текущего периода. Управлять подписками можно в настройках Apple ID.
 
 ГОЛОСА
-Слова и предложения в курсе озвучены двумя синтезированными персидскими голосами. Новые тексты предназначены для самостоятельного чтения. В упражнениях на слух звучат отдельные слова.
+Слова, фразы и все 112 текстов озвучены двумя синтезированными персидскими голосами (нейронный синтез речи), тексты — в письменной и разговорной форме. Это не записи людей. В упражнениях на слух звучат отдельные слова.
 
 КОНФИДЕНЦИАЛЬНОСТЬ
 Без аккаунта и рекламы. Ваш прогресс хранится на iPhone.
@@ -269,7 +269,7 @@ Lee tu primera palabra persa en un minuto. Después las 32 letras, unidas azulej
 **Keywords (94/100)**  
 `letras,iran,idioma,principiantes,palabras,escritura,vocabulario,nowruz,teherán,curso,lecciones`
 
-**Description (2158/4000)**
+**Description (2225/4000)**
 
 ```
 El persa parece una sola línea continua hasta que alguien te enseña dónde se corta. بابا son dos pares de letras, y puedes leerla en tu primer minuto.
@@ -300,7 +300,7 @@ EMPIEZA GRATIS
 Las unidades 1 y 2 (8 letras, 20 palabras) son gratis. Pashmak Plus abre las unidades 3 a 8: anual con 7 días de prueba gratis, mensual o una compra única para siempre. Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo en curso. Puedes gestionarlas en los ajustes de tu ID de Apple.
 
 LAS VOCES
-En el curso, las palabras y frases se escuchan con dos voces persas generadas por IA. Las nuevas lecturas son solo texto. La práctica de escucha usa palabras sueltas.
+Las palabras, las frases y las 112 lecturas las leen dos voces persas generadas por IA (síntesis de voz neuronal); las lecturas, en forma escrita y hablada. No son grabaciones de personas. La práctica de escucha usa palabras sueltas.
 
 PRIVADO
 Sin cuenta y sin anuncios. Tu progreso se queda en tu iPhone.
@@ -323,7 +323,7 @@ Lis ton premier mot persan en une minute. Puis les 32 lettres, assemblées carre
 **Keywords (98/100)**  
 `alphabet,lettres,iran,langue,débutant,mots,écriture,vocabulaire,norouz,nowruz,téhéran,cours,leçons`
 
-**Description (2328/4000)**
+**Description (2393/4000)**
 
 ```
 Le persan ressemble à une seule ligne continue jusqu'à ce que quelqu'un te montre où elle se coupe. بابا, ce sont deux paires de lettres, et tu peux le lire dès ta première minute.
@@ -354,7 +354,7 @@ COMMENCE GRATUITEMENT
 Les unités 1 et 2 (8 lettres, 20 mots) sont gratuites. Pashmak Plus ouvre les unités 3 à 8 : abonnement annuel avec 7 jours d'essai gratuit, mensuel ou achat unique à vie. Les abonnements se renouvellent automatiquement sauf annulation au moins 24 heures avant la fin de la période en cours. Tu peux les gérer dans les réglages de ton identifiant Apple.
 
 LES VOIX
-Dans le cours, tu entends les mots et les phrases avec deux voix persanes générées par IA. Les nouvelles lectures sont uniquement écrites. L’entraînement à l’écoute porte sur des mots isolés.
+Les mots, les phrases et les 112 lectures sont lus par deux voix persanes générées par IA (synthèse vocale neuronale), les lectures à l’écrit et à l’oral. Ce ne sont pas des enregistrements de personnes. L’entraînement à l’écoute porte sur des mots isolés.
 
 PRIVÉ
 Pas de compte, pas de publicité. Ta progression reste sur ton iPhone.
@@ -365,7 +365,7 @@ Politique de confidentialité : https://keremsek99-wq.github.io/pashmak-ios/pri
 
 ## Notes
 
-- Every description says the voices are AI-generated. Since 1.1.0 the voices paragraph also says the readings are text only (the 450 reading clips on branch audio/readings-1-1-201 are not in a build yet); change it when they ship. Analytics is off (no TelemetryDeck ID), so no description mentions usage statistics.
+- Every description says the voices are AI-generated. From 1.2.0 the voices paragraph says all 112 readings are voiced (450 clips merged from audio/readings-1-1-201); the 1.1.0 text in App Store Connect still says the readings are text only, which is right for 1.1.0. Analytics is off (no TelemetryDeck ID), so no description mentions usage statistics.
 - What's New texts: `AppStore/whats-new.json` (1.1.0 as submitted, 1.2.0 draft).
 - From 1.2.0 the interface and course text are in all six listing languages (en, tr, de, ru, es, fr), so no description mentions an English interface. Until 1.2.0 is live, the German and Russian listings should keep the "interface is English" line, and Spanish and French should not go live.
 - Words already in the name or subtitle are not repeated in keywords; Apple indexes them from there.

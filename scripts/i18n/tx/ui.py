@@ -150,6 +150,8 @@ T = {
 "Terms": ("Bedingungen", "Условия", "Términos", "Conditions"),
 "Privacy": ("Datenschutz", "Конфиденциальность", "Privacidad", "Confidentialité"),
 "Nowruz": ("Nowruz", "Новруз", "Nouruz", "Norouz"),
+"Hear the written form": ("Schriftform anhören", "Послушать письменную форму", "Escuchar la forma escrita", "Écouter la forme écrite"),
+"Hear the spoken form": ("Gesprochene Form anhören", "Послушать разговорную форму", "Escuchar la forma hablada", "Écouter la forme parlée"),
 "Start 7 days free": ("7 Tage kostenlos starten", "Начать 7 дней бесплатно", "Empieza 7 días gratis", "Commencer 7 jours gratuits"),
 "One payment. No subscription.": ("Eine Zahlung. Kein Abo.", "Один платёж. Без подписки.", "Un solo pago. Sin suscripción.", "Un seul paiement. Sans abonnement."),
 "Today": ("Heute", "Сегодня", "Hoy", "Aujourd’hui"),
