@@ -55,8 +55,12 @@ enum Face {
         return Font(UIFont(descriptor: descriptor, size: scaled(size, .title1)) as CTFont)
     }
 
+    /// Headlines. DM Serif Display has no Cyrillic, so Russian uses the system serif (New York), which does.
     static func display(_ size: CGFloat) -> Font {
-        .custom(displayName, size: size, relativeTo: .largeTitle)
+        guard L.language == .ru else { return .custom(displayName, size: size, relativeTo: .largeTitle) }
+        let base = UIFont.systemFont(ofSize: scaled(size, .largeTitle), weight: .semibold)
+        let descriptor = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
+        return Font(UIFont(descriptor: descriptor, size: 0) as CTFont)
     }
 
     static func ui(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
