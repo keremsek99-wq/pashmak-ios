@@ -29,6 +29,9 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.5.app
           xcodebuild -version
 
+      - name: Translations are complete
+        run: python3 scripts/i18n/build.py --check
+
       - name: Unit tests
         run: swift test --package-path PashmakKit
 

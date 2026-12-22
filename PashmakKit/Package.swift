@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "PashmakKit", targets: ["PashmakKit"])
     ],
     targets: [
-        .target(name: "PashmakKit"),
+        .target(name: "PashmakKit", resources: [.copy("Resources/i18n")]),
         .testTarget(name: "PashmakKitTests", dependencies: ["PashmakKit"])
     ]
 )

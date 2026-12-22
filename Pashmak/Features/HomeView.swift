@@ -130,8 +130,11 @@ struct HomeView: View {
                 Text(L.t("Your courtyard", "Avlun"))
                     .font(Face.display(32))
                     .foregroundStyle(Palette.ink)
-                Text(L.t("\(model.progress.learnedLetterCount) of \(Script.alphabetSize) letters set",
-                         "\(Script.alphabetSize) harften \(model.progress.learnedLetterCount) tanesi yerinde"))
+                Text(L.t("\(model.progress.learnedLetterCount) of \(Script.alphabetSize) letters set", "\(Script.alphabetSize) harften \(model.progress.learnedLetterCount) tanesi yerinde",
+                    de: "\(model.progress.learnedLetterCount) von \(Script.alphabetSize) Buchstaben sitzen",
+                    ru: "Выучено букв: \(model.progress.learnedLetterCount) из \(Script.alphabetSize)",
+                    es: "\(model.progress.learnedLetterCount) de \(Script.alphabetSize) letras aprendidas",
+                    fr: "\(model.progress.learnedLetterCount) lettres sur \(Script.alphabetSize) acquises"))
                     .font(Face.ui(15, weight: .medium))
                     .foregroundStyle(Palette.ink2)
             }
@@ -175,8 +178,16 @@ struct HomeView: View {
     private func label(for char: Character, state: TileState) -> String {
         let name = Script.letter(char)?.name ?? String(char)
         switch state {
-        case .locked: return L.t("\(name), not learned yet", "\(name), henüz öğrenilmedi")
-        case .faded: return L.t("\(name), fading", "\(name), soluyor")
+        case .locked: return L.t("\(name), not learned yet", "\(name), henüz öğrenilmedi",
+            de: "\(name), noch nicht gelernt",
+            ru: "\(name), ещё не выучена",
+            es: "\(name), aún sin aprender",
+            fr: "\(name), pas encore apprise")
+        case .faded: return L.t("\(name), fading", "\(name), soluyor",
+            de: "\(name), verblasst",
+            ru: "\(name), тускнеет",
+            es: "\(name), perdiendo brillo",
+            fr: "\(name), en train de pâlir")
         default: return name
         }
     }
@@ -189,7 +200,11 @@ struct HomeView: View {
                 .foregroundStyle(Palette.saffron)
             VStack(alignment: .leading, spacing: 2) {
                 // A long break leaves many tiles due; the card names one small step, not the whole pile.
-                Text(due > 6 ? L.t("Some tiles are fading", "Bazı karolar soluyor") : L.t("\(due) tiles to re-glaze", "\(due) karo tekrar bekliyor"))
+                Text(due > 6 ? L.t("Some tiles are fading", "Bazı karolar soluyor") : L.t("\(due) tiles to re-glaze", "\(due) karo tekrar bekliyor",
+                    de: "Zum Nachglasieren: \(due)",
+                    ru: "К повтору: \(Localized.russianCount(due, "плитка", "плитки", "плиток"))",
+                    es: "Azulejos por reesmaltar: \(due)",
+                    fr: "Carreaux à réémailler : \(due)"))
                     .font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
                 Text(due > 6 ? L.t("Re-glaze 6 in about 2 minutes", "6 tanesi yaklaşık 2 dakika") : L.t("About 2 minutes", "Yaklaşık 2 dakika"))
                     .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
@@ -206,10 +221,18 @@ struct HomeView: View {
             let open = Access.isOpen(next, hasPlus: hasPlus)
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text(L.t("Unit \(next.unit) · session \(next.index + 1) of 3", "Ünite \(next.unit) · oturum \(next.index + 1) / 3"))
+                    Text(L.t("Unit \(next.unit) · session \(next.index + 1) of 3", "Ünite \(next.unit) · oturum \(next.index + 1) / 3",
+                        de: "Lektion \(next.unit) · Einheit \(next.index + 1) von 3",
+                        ru: "Раздел \(next.unit) · занятие \(next.index + 1) из 3",
+                        es: "Unidad \(next.unit) · sesión \(next.index + 1) de 3",
+                        fr: "Unité \(next.unit) · séance \(next.index + 1) sur 3"))
                         .font(Face.ui(14, weight: .semibold)).foregroundStyle(Palette.ink2)
                     Spacer()
-                    Text(L.t("This week \(min(model.progress.sessionsThisWeek(), 3))/3", "Bu hafta \(min(model.progress.sessionsThisWeek(), 3))/3"))
+                    Text(L.t("This week \(min(model.progress.sessionsThisWeek(), 3))/3", "Bu hafta \(min(model.progress.sessionsThisWeek(), 3))/3",
+                        de: "Diese Woche \(min(model.progress.sessionsThisWeek(), 3))/3",
+                        ru: "На этой неделе \(min(model.progress.sessionsThisWeek(), 3))/3",
+                        es: "Esta semana \(min(model.progress.sessionsThisWeek(), 3))/3",
+                        fr: "Cette semaine \(min(model.progress.sessionsThisWeek(), 3))/3"))
                         .font(Face.ui(13, weight: .medium)).foregroundStyle(Palette.ink2)
                 }
                 if !next.newLetters.isEmpty {
@@ -290,7 +313,7 @@ struct LetterSheet: View {
             let words = Curriculum.units.flatMap(\.words).filter { Script.letterChars(of: $0.text).contains(char) }.prefix(3)
             ForEach(Array(words), id: \.text) { word in
                 HStack {
-                    Text(L.isTurkish ? word.meaningTR : word.meaning)
+                    Text(L.t(word.meaning, word.meaningTR))
                         .font(Face.ui(15, weight: .medium)).foregroundStyle(Palette.ink2)
                     Spacer()
                     Text(word.text).font(Face.persian(26, weight: 700)).foregroundStyle(Palette.ink)

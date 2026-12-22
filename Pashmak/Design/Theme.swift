@@ -1,4 +1,5 @@
 import SwiftUI
+import PashmakKit
 import UIKit
 import CoreText
 
@@ -54,8 +55,12 @@ enum Face {
         return Font(UIFont(descriptor: descriptor, size: scaled(size, .title1)) as CTFont)
     }
 
+    /// Headlines. DM Serif Display has no Cyrillic, so Russian uses the system serif (New York), which does.
     static func display(_ size: CGFloat) -> Font {
-        .custom(displayName, size: size, relativeTo: .largeTitle)
+        guard L.language == .ru else { return .custom(displayName, size: size, relativeTo: .largeTitle) }
+        let base = UIFont.systemFont(ofSize: scaled(size, .largeTitle), weight: .semibold)
+        let descriptor = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
+        return Font(UIFont(descriptor: descriptor, size: 0) as CTFont)
     }
 
     static func ui(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
@@ -149,10 +154,26 @@ struct Shake: GeometryEffect {
     }
 }
 
-/// Interface text in English or Turkish. Persian content is never translated.
+/// Interface text in English, Turkish, German, Russian, Spanish or French. Persian content is never translated.
 enum L {
-    static let isTurkish: Bool = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+    static let language = AppLanguage.current
+    static let isTurkish = language == .tr
 
     /// Starts with a left-to-right mark: a sentence that opens with a Persian letter would otherwise be laid out right to left.
-    static func t(_ en: String, _ tr: String) -> String { "\u{200E}" + (isTurkish ? tr : en) }
+    /// Fixed text: German, Russian, Spanish and French come from PashmakKit's tables.
+    static func t(_ en: String, _ tr: String) -> String { "\u{200E}" + Localized.pick(en, tr, in: language) }
+
+    /// Text with values in it, so every language is written out here.
+    static func t(_ en: String, _ tr: String, de: String, ru: String, es: String, fr: String) -> String {
+        let text: String
+        switch language {
+        case .en: text = en
+        case .tr: text = tr
+        case .de: text = de
+        case .ru: text = ru
+        case .es: text = es
+        case .fr: text = fr
+        }
+        return "\u{200E}" + text
+    }
 }

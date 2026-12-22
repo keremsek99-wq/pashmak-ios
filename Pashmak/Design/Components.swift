@@ -164,12 +164,13 @@ struct Mascot: View {
 struct HearButton: View {
     var text: String
     var title: String = L.t("Hear it", "Dinle")
+    var onPlay: (() -> Void)? = nil
     @EnvironmentObject private var speaker: Speaker
 
     var body: some View {
         if speaker.hasClip(for: text) {
             Button {
-                speaker.say(text)
+                if let onPlay { onPlay() } else { speaker.say(text) }
             } label: {
                 Label(title, systemImage: "speaker.wave.2.fill")
             }
@@ -190,7 +191,11 @@ struct StepBar: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(L.t("Step \(min(done + 1, total)) of \(total)", "Adım \(min(done + 1, total)) / \(total)"))
+        .accessibilityLabel(L.t("Step \(min(done + 1, total)) of \(total)", "Adım \(min(done + 1, total)) / \(total)",
+            de: "Schritt \(min(done + 1, total)) von \(total)",
+            ru: "Шаг \(min(done + 1, total)) из \(total)",
+            es: "Paso \(min(done + 1, total)) de \(total)",
+            fr: "Étape \(min(done + 1, total)) sur \(total)"))
     }
 }
 

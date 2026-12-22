@@ -78,7 +78,11 @@ struct MeetLetterStep: View {
                 .font(Face.display(34))
                 .foregroundStyle(Palette.ink)
                 .padding(.top, letter?.persianOnly == true ? 0 : 16)
-            Text(L.t("Sounds like “\(letter?.sound ?? "")”", "Sesi: “\(letter?.sound ?? "")”"))
+            Text(L.t("Sounds like “\(letter?.sound ?? "")”", "Sesi: “\(letter?.sound ?? "")”",
+                de: "Klingt wie „\(letter?.sound ?? "")“",
+                ru: "Звучит как «\(letter?.sound ?? "")»",
+                es: "Suena como «\(letter?.sound ?? "")»",
+                fr: "Se prononce « \(letter?.sound ?? "") »"))
                 .font(Face.ui(16, weight: .medium))
                 .foregroundStyle(Palette.ink2)
             if speaker.hasName(of: char) {
@@ -122,13 +126,25 @@ struct MeetLetterStep: View {
         let family = Script.shapeFamily(of: char).filter { $0 != char && known.contains($0) }
         if !family.isEmpty {
             let others = family.map(String.init).joined(separator: " ")
-            parts.append(L.t("Same shape as \(others); only the dots tell them apart.", "\(others) ile aynı gövde; farkı yalnızca noktalar."))
+            parts.append(L.t("Same shape as \(others); only the dots tell them apart.", "\(others) ile aynı gövde; farkı yalnızca noktalar.",
+                de: "Gleiche Form wie \(others); nur die Punkte unterscheiden sie.",
+                ru: "Та же форма, что у \(others); различаются только точками.",
+                es: "Misma forma que \(others); solo los puntos las distinguen.",
+                fr: "Même forme que \(others) ; seuls les points les distinguent."))
         }
         if letter?.persianOnly == true {
-            parts.append(L.t("Arabic has no \(char).", "Arapçada \(char) yok."))
+            parts.append(L.t("Arabic has no \(char).", "Arapçada \(char) yok.",
+                de: "Im Arabischen gibt es kein \(char).",
+                ru: "В арабском нет \(char).",
+                es: "El árabe no tiene \(char).",
+                fr: "L’arabe n’a pas de \(char)."))
         }
         if let same = letter?.soundsLike {
-            parts.append(L.t("In Persian it sounds the same as \(same).", "Farsçada \(same) ile aynı okunur."))
+            parts.append(L.t("In Persian it sounds the same as \(same).", "Farsçada \(same) ile aynı okunur.",
+                de: "Im Persischen klingt es genau wie \(same).",
+                ru: "В персидском звучит так же, как \(same).",
+                es: "En persa suena igual que \(same).",
+                fr: "En persan, il se prononce comme \(same)."))
         }
         if Script.nonJoining.contains(char) {
             parts.append(L.t("It never joins the letter on its left, so it has only two forms.",
@@ -156,10 +172,18 @@ struct PickLetterStep: View {
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
-            Text(L.t("Find \(Script.letter(target)?.name ?? "")", "\(Script.letter(target)?.name ?? "") hangisi?"))
+            Text(L.t("Find \(Script.letter(target)?.name ?? "")", "\(Script.letter(target)?.name ?? "") hangisi?",
+                de: "Finde \(Script.letter(target)?.name ?? "")",
+                ru: "Найдите \(Script.letter(target)?.name ?? "")",
+                es: "Encuentra \(Script.letter(target)?.name ?? "")",
+                fr: "Trouve \(Script.letter(target)?.name ?? "")"))
                 .font(Face.display(32))
                 .foregroundStyle(Palette.ink)
-            Text(L.t("The sound “\(Script.letter(target)?.sound ?? "")”", "“\(Script.letter(target)?.sound ?? "")” sesi"))
+            Text(L.t("The sound “\(Script.letter(target)?.sound ?? "")”", "“\(Script.letter(target)?.sound ?? "")” sesi",
+                de: "Der Laut „\(Script.letter(target)?.sound ?? "")“",
+                ru: "Звук «\(Script.letter(target)?.sound ?? "")»",
+                es: "El sonido «\(Script.letter(target)?.sound ?? "")»",
+                fr: "Le son « \(Script.letter(target)?.sound ?? "") »"))
                 .font(Face.ui(16, weight: .medium))
                 .foregroundStyle(Palette.ink2)
             HStack(spacing: 16) {
@@ -281,7 +305,7 @@ struct BuildWordStep: View {
                 .foregroundStyle(Palette.ink)
                 .padding(.top, 20)
             VStack(spacing: 4) {
-                Text(L.isTurkish ? word.meaningTR : word.meaning)
+                Text(L.t(word.meaning, word.meaningTR))
                     .font(Face.ui(18, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                 if (!firstWord || done), let latin = Pronunciation.of(word.text) {
@@ -393,11 +417,15 @@ struct ReadWordStep: View {
 
     private var readingContent: some View {
         VStack(spacing: 16) {
-            Text(isReview ? L.t("Re-glaze", "Tekrar") : L.t("Word \(position.0) of \(position.1)", "Kelime \(position.0) / \(position.1)"))
+            Text(isReview ? L.t("Re-glaze", "Tekrar") : L.t("Word \(position.0) of \(position.1)", "Kelime \(position.0) / \(position.1)",
+                de: "Wort \(position.0) von \(position.1)",
+                ru: "Слово \(position.0) из \(position.1)",
+                es: "Palabra \(position.0) de \(position.1)",
+                fr: "Mot \(position.0) sur \(position.1)"))
                 .font(Face.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.ink2)
                 .padding(.top, 20)
-            Text(revealed ? (L.isTurkish ? word.meaningTR : word.meaning) :
+            Text(revealed ? (L.t(word.meaning, word.meaningTR)) :
                  ((isReview || closingReview) ? L.t("Read it in your head first.", "Önce içinden oku.") : ReadingCues.word(word.text, unit: unit)))
                 .font(Face.display(26))
                 .foregroundStyle(Palette.ink)
@@ -462,8 +490,11 @@ struct ReadWordStep: View {
         if word.text.contains("ان") && spoken.contains("ون") {
             return L.t("In Tehran speech, ā before n often turns into u.", "Tahran konuşmasında n'den önceki ā çoğu zaman u olur.")
         }
-        return L.t("Books write \(word.text); in Tehran people say \(spoken).",
-                   "Kitaplar \(word.text) yazar; Tahran'da insanlar \(spoken) der.")
+        return L.t("Books write \(word.text); in Tehran people say \(spoken).", "Kitaplar \(word.text) yazar; Tahran'da insanlar \(spoken) der.",
+            de: "In Büchern steht \(word.text); in Teheran sagt man \(spoken).",
+            ru: "В книгах пишут \(word.text); в Тегеране говорят \(spoken).",
+            es: "Los libros escriben \(word.text); en Teherán se dice \(spoken).",
+            fr: "Les livres écrivent \(word.text) ; à Téhéran, on dit \(spoken).")
     }
 }
 
@@ -506,9 +537,37 @@ struct LineStep: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
-    private var audioText: String {
-        if let spoken = line.spoken, speaker.hasClip(for: spoken) { return spoken }
-        return line.text
+    @State private var playbackOwner = UUID()
+    @State private var voice = ReadingVoice()
+
+    private var audio: ReadingAudio {
+        ReadingAudio(line) { speaker.hasClip(for: $0) }
+    }
+
+    private func play(_ text: String) {
+        let paired = spokenLatin != nil && audio.canCompare
+        let alternate = paired ? voice.useAlternate(for: text) : nil
+        speaker.say(text, owner: playbackOwner, alternate: alternate)
+    }
+
+    @ViewBuilder private var playbackControls: some View {
+        let clips = audio
+        if spokenLatin != nil, let written = clips.written, let spoken = clips.spoken {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { formButtons(written, spoken) }
+                    .fixedSize(horizontal: true, vertical: false)
+                VStack(spacing: 0) { formButtons(written, spoken) }
+            }
+        } else if let text = clips.preferred {
+            HearButton(text: text, onPlay: { play(text) })
+        }
+    }
+
+    @ViewBuilder private func formButtons(_ written: String, _ spoken: String) -> some View {
+        HearButton(text: written, title: L.t("Written", "Yazı"), onPlay: { play(written) })
+            .accessibilityLabel(Text(L.t("Hear the written form", "Yazı dilini dinle")))
+        HearButton(text: spoken, title: L.t("Spoken", "Konuşma"), onPlay: { play(spoken) })
+            .accessibilityLabel(Text(L.t("Hear the spoken form", "Konuşma dilini dinle")))
     }
 
     var body: some View {
@@ -538,7 +597,7 @@ struct LineStep: View {
                                 if let reading = latin ?? Pronunciation.of(line.text) {
                                     Text(reading).font(Face.ui(17, weight: .semibold)).foregroundStyle(Palette.turquoise)
                                 }
-                                Text(L.isTurkish ? line.meaningTR : line.meaning)
+                                Text(L.t(line.meaning, line.meaningTR))
                                     .font(Face.ui(17, weight: .medium)).foregroundStyle(Palette.ink)
                                 if let source = line.source {
                                     Text("— \(source)").font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
@@ -552,7 +611,7 @@ struct LineStep: View {
                                         Text(reading).font(Face.ui(15, weight: .regular)).foregroundStyle(Palette.ink2)
                                     }
                                 }
-                                HearButton(text: audioText)
+                                playbackControls
                                 if let reply {
                                     let sample = L.t("Sample reply · ", "Örnek yanıt · ")
                                     readingNote(reply.text, latin: reply.latin,
@@ -581,20 +640,30 @@ struct LineStep: View {
                 }
             }
             if revealed {
-                Button(L.t("Done", "Bitti"), action: onDone)
-                    .buttonStyle(PrimaryButtonStyle())
+                Button(L.t("Done", "Bitti")) {
+                    speaker.stopClip(ownedBy: playbackOwner)
+                    onDone()
+                }
+                .buttonStyle(PrimaryButtonStyle())
             } else {
                 let action = reply == nil ? L.t("Show meaning", "Anlamı göster") : L.t("Show a reply", "Örnek yanıtı gör")
                 Button(action) {
                     withAnimation(Motion.pick(.easeInOut(duration: 0.25), reduce: reduceMotion)) { revealed = true }
-                    if reply == nil, speaker.hasClip(for: audioText) { speaker.say(audioText) }
+                    if reply == nil, let text = audio.preferred { play(text) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
-        .onAppear { if startRevealed { revealed = true } }
+        .onAppear {
+            if startRevealed { revealed = true }
+            #if DEBUG
+            // Use the real session header and scroll area in simulator captures.
+            if Demo.screen == "readingAudio" || Demo.screen == "readingAudioReply" { revealed = true }
+            #endif
+        }
+        .onDisappear { speaker.stopClip(ownedBy: playbackOwner) }
     }
 }
 

@@ -19,7 +19,9 @@ xcrun simctl install "$UDID" "$APP"
 shoot() {
   local lang="$1" screen="$2" sessions="$3" name="$4" days="${5:-6}"
   local locale=en_US
-  [ "$lang" = tr ] && locale=tr_TR
+  case "$lang" in
+    tr) locale=tr_TR ;; de) locale=de_DE ;; ru) locale=ru_RU ;; es) locale=es_ES ;; fr) locale=fr_FR ;;
+  esac
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" \
     -AppleLanguages "($lang)" -AppleLocale "$locale" \
@@ -29,7 +31,7 @@ shoot() {
   echo "$name"
 }
 
-for LANG in en tr; do
+for LANG in ${LANGS:-en tr de ru es fr}; do
   for SCREEN in start firstword why paywall meet pick build read card line finish namecard settings session; do
     shoot "$LANG" "$SCREEN" 0 "${LANG}-${SCREEN}"
   done
@@ -39,7 +41,7 @@ done
 
 # Store screenshots: bright tiles (sessions done today), light mode.
 mkdir -p "$OUT/store"
-for LANG in en tr; do
+for LANG in ${STORE_LANGS:-en tr de ru es fr}; do
   for SCREEN in firstword card build meet line namecard nowruz; do
     shoot "$LANG" "$SCREEN" 7 "store/${LANG}-${SCREEN}" 0
   done

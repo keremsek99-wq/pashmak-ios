@@ -12,6 +12,7 @@ final class Speaker: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     private var player: AVAudioPlayer?
     private var turn = 0
+    private var playbackOwner: UUID?
     private var pending: ((Bool) -> Void)?
     private var generation: UUID?
     private lazy var available: Set<String> = {
@@ -30,11 +31,14 @@ final class Speaker: NSObject, ObservableObject, AVAudioPlayerDelegate {
         Self.voices.contains { available.contains(Self.clipName(voice: $0, text: text)) }
     }
 
-    func say(_ text: String) {
-        playClip(text, completion: nil)
+    func say(_ text: String, owner: UUID? = nil, alternate: Bool? = nil) {
+        playClip(text, owner: owner, alternate: alternate, completion: nil)
     }
 
-    func stopClip() {
+    func stopClip(ownedBy owner: UUID? = nil) {
+        // A disappearing reading must not cancel audio started by its successor.
+        if let owner, playbackOwner != owner { return }
+        playbackOwner = nil
         pending = nil
         generation = nil
         player?.delegate = nil
@@ -44,15 +48,18 @@ final class Speaker: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     /// Only a completed clip unlocks an answer. A cancelled or interrupted
     /// playback never supplies a result to the next card.
-    func playClip(_ text: String, completion: ((Bool) -> Void)?) {
+    func playClip(_ text: String, owner: UUID? = nil, alternate: Bool? = nil,
+                  completion: ((Bool) -> Void)?) {
         stopClip()
-        turn += 1
-        let order = turn % 2 == 0 ? Self.voices : Array(Self.voices.reversed())
+        if alternate == nil { turn += 1 }
+        let reverse = alternate ?? (turn % 2 != 0)
+        let order = reverse ? Array(Self.voices.reversed()) : Self.voices
         guard let voice = order.first(where: { available.contains(Self.clipName(voice: $0, text: text)) }),
               let url = Bundle.main.url(forResource: Self.clipName(voice: voice, text: text), withExtension: "mp3"),
               let next = try? AVAudioPlayer(contentsOf: url) else { completion?(false); return }
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        playbackOwner = owner
         player = next
         if let completion {
             pending = completion

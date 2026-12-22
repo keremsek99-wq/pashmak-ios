@@ -8,3 +8,6 @@ DerivedData/
 *.p12
 *.p8
 *.mobileprovision
+scripts/i18n/source.json
+scripts/i18n/__pycache__/
+scripts/i18n/tx/__pycache__/

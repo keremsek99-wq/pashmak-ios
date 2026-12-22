@@ -24,6 +24,10 @@ public enum ReadingCatalog {
         all.first { $0.id == id }
     }
 
+    public static func title(for set: Int, in language: AppLanguage = .current) -> String {
+        Localized.pick(title(for: set, turkish: false), title(for: set, turkish: true), in: language)
+    }
+
     public static func title(for set: Int, turkish: Bool) -> String {
         switch set {
         case 1: return turkish ? "Çay daveti" : "An invitation to tea"

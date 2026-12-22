@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Store screenshots (1320x2868, the 6.9-inch slot) in English, German, Turkish and Russian.
+"""Store screenshots (1320x2868, the 6.9-inch slot) in English, German, Turkish, Russian, Spanish and French.
 
 Takes the simulator captures that scripts/screenshots.sh writes to shots/store/ (branch shots/latest),
 frames each one under a headline and writes AppStore/screenshots/<lang>/<n>-<screen>.png.
-The app's interface is English and Turkish, so German and Russian use the English captures.
+Each language uses the app's own captures in that language (shots/store/<lang>-<screen>.png).
 Renders SVG with rsvg-convert; needs Pashmak/Fonts/*.ttf in ~/.fonts and the Lora font for Cyrillic.
-Usage: python3 AppStore/screenshots/generate.py <folder with en-*.png and tr-*.png>
+Usage: python3 AppStore/screenshots/generate.py <folder with <lang>-*.png for every language below>
 """
 import base64, os, subprocess, sys
 from PIL import ImageFont
@@ -27,8 +27,14 @@ HEAD = {
  "ru": ["Первое персидское|слово за минуту", "Соединяйте буквы|плитка за плиткой", "Письменный и разговорный|рядом",
         "Каждая буква|во всех формах", "Без серий: плитки тускнеют|и снова блестят", "Каждый раздел —|настоящая фраза",
         "Ваше имя по-персидски,|чтобы поделиться"],
+ "es": ["Tu primera palabra|persa en un minuto", "Une las letras,|azulejo a azulejo", "Escrito y hablado,|lado a lado",
+        "Cada letra|en todas sus formas", "Sin rachas. Los azulejos|pierden brillo y vuelven", "Cada unidad termina|con una frase real",
+        "Tu nombre en persa,|listo para compartir"],
+ "fr": ["Ton premier mot persan|en une minute", "Assemble les lettres,|carreau par carreau", "L'écrit et l'oral,|côte à côte",
+        "Chaque lettre|sous toutes ses formes", "Aucune série. Les carreaux|pâlissent, puis brillent", "Chaque unité finit|sur une vraie phrase",
+        "Ton prénom en persan,|prêt à partager"],
 }
-CAPTURE_LANG = {"en": "en", "de": "en", "tr": "tr", "ru": "en"}
+CAPTURE_LANG = {lang: lang for lang in HEAD}
 
 def esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
