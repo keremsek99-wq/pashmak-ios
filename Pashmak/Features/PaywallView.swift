@@ -170,7 +170,9 @@ struct PaywallView: View {
         }
         .disabled(!store.canRestore)
         Link(L.t("Terms", "Koşullar"), destination: Links.terms)
-        Link(L.t("Privacy", "Gizlilik"), destination: Links.privacy)
+        // "Приватность": the full Russian word does not fit next to the other two links.
+        Link(L.t("Privacy", "Gizlilik", de: "Datenschutz", ru: "Приватность", es: "Privacidad", fr: "Confidentialité"),
+             destination: Links.privacy)
     }
 
     private var checkout: some View {
@@ -286,7 +288,7 @@ struct PaywallView: View {
                     if p == .yearly, let saving {
                         Text(L.t("SAVE \(saving)%", "%\(saving) TASARRUF",
                             de: "\(saving) % SPAREN",
-                            ru: "ЭКОНОМИЯ \(saving)%",
+                            ru: "СКИДКА \(saving)%",
                             es: "AHORRA UN \(saving) %",
                             fr: "ÉCONOMISE \(saving) %"))
                             .font(Face.ui(11, weight: .heavy))

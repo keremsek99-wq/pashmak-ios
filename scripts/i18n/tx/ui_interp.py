@@ -84,7 +84,7 @@ r'\(monthly) a month. Renews automatically until you cancel in Settings.': dict(
 r'\(perMonth) a month': dict(
     de=r'\(perMonth) pro Monat', ru=r'\(perMonth) в месяц', es=r'\(perMonth) al mes', fr=r'\(perMonth) par mois'),
 r'SAVE \(saving)%': dict(
-    de='\\(saving)' + NB + '% SPAREN', ru=r'ЭКОНОМИЯ \(saving)%', es='AHORRA UN \\(saving)' + NB + '%', fr='ÉCONOMISE \\(saving)' + NB + '%'),
+    de='\\(saving)' + NB + '% SPAREN', ru=r'СКИДКА \(saving)%', es='AHORRA UN \\(saving)' + NB + '%', fr='ÉCONOMISE \\(saving)' + NB + '%'),
 r'Unit \(plan.unit) · \(plan.index + 1)/3': dict(
     de=r'Lektion \(plan.unit) · \(plan.index + 1)/3', ru=r'Раздел \(plan.unit) · \(plan.index + 1)/3',
     es=r'Unidad \(plan.unit) · \(plan.index + 1)/3', fr=r'Unité \(plan.unit) · \(plan.index + 1)/3'),
