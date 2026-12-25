@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import PashmakKit
 
 /// Due cards are saved individually. Lesson readings are committed with the lesson.
@@ -244,6 +245,7 @@ struct FinishView: View {
     var onClose: () -> Void
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
     @State private var shown = false
 
     private var unit: CourseUnit? { Curriculum.units.first { $0.id == plan.unit } }
@@ -302,6 +304,19 @@ struct FinishView: View {
         .onAppear {
             Haptic.good()
             withAnimation(Motion.pick(Motion.complete, reduce: reduceMotion)) { shown = true }
+            askForRating()
         }
+    }
+
+    /// Apple's rating prompt after a finished unit, once per app version, after the celebration has played.
+    private func askForRating() {
+        #if DEBUG
+        guard Demo.screen == nil else { return }
+        #endif
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let defaults = UserDefaults.standard
+        guard ReviewAsk.shouldAsk(unitDone: unitDone, askedVersion: defaults.string(forKey: ReviewAsk.defaultsKey), version: version) else { return }
+        defaults.set(version, forKey: ReviewAsk.defaultsKey)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { requestReview() }
     }
 }
