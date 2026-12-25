@@ -103,7 +103,9 @@ final class Store: ObservableObject {
                 for await entitlement in Transaction.currentEntitlements {
                     guard case .verified(let t) = entitlement, t.revocationDate == nil,
                           !t.isUpgraded, let p = Plan(rawValue: t.productID) else { continue }
-                    if let exp = t.expirationDate, exp <= Date() { continue }
+                    // In Billing Grace Period the last transaction has expired while Apple retries the
+                    // payment; the learner keeps Plus until the retry succeeds or the grace period ends.
+                    if let exp = t.expirationDate, exp <= Date(), !(await Store.inGracePeriod(t)) { continue }
                     // Keep subscription management available if lifetime also exists.
                     if plan == nil || p != .lifetime { plan = p }
                 }
@@ -116,6 +118,18 @@ final class Store: ObservableObject {
         }
         refreshTask = worker
         await worker.value
+    }
+
+    private static func inGracePeriod(_ t: StoreKit.Transaction) async -> Bool {
+        guard let group = t.subscriptionGroupID,
+              let statuses = try? await Product.SubscriptionInfo.status(for: group) else { return false }
+        return statuses.contains { $0.state == .inGracePeriod }
+    }
+
+    /// The yearly plan's currency format at zero, for "Today" on the free-week timeline.
+    var zeroPrice: String? {
+        guard let yearly = products[.yearly] else { return nil }
+        return Decimal(0).formatted(yearly.priceFormatStyle)
     }
 
     /// A declined Ask to Buy request may never deliver a transaction.
@@ -160,7 +174,7 @@ final class Store: ObservableObject {
                 let trial = startsTrial && t.offerType == .introductory
                 if trial { trialEligible = false }
                 Telemetry.record(trial ? .trialStarted(plan.funnelName) : .purchaseSuccess(plan.funnelName))
-                if trial { await TrialReminder.schedule(from: t.purchaseDate) }
+                if trial { await TrialReminder.begin(start: t.purchaseDate, price: product.displayPrice) }
             case .pending:
                 phase = hasPlus ? .ready : .pending
             case .userCancelled:
@@ -215,25 +229,5 @@ final class Store: ObservableObject {
         let ratio = NSDecimalNumber(decimal: yearly.price / (monthly.price * 12)).doubleValue
         let saving = Int(((1 - ratio) * 100).rounded(.down))
         return saving > 0 ? saving : nil
-    }
-}
-
-/// The paywall promises a reminder on day 5 of the free week. This keeps that promise with one local notification.
-enum TrialReminder {
-    static let id = "pashmak.trial.day5"
-
-    static func schedule(from start: Date = Date()) async {
-        let center = UNUserNotificationCenter.current()
-        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
-        let content = UNMutableNotificationContent()
-        content.title = L.t("Your free week ends in 2 days", "Ücretsiz haftan 2 gün sonra bitiyor")
-        content.body = L.t("Pashmak Plus starts on day 7. To cancel, open Settings, tap your name, then Subscriptions.",
-                           "Pashmak Plus 7. gün başlar. İptal için Ayarlar'da adına, sonra Abonelikler'e dokun.")
-        content.sound = .default
-        let seconds = start.addingTimeInterval(5 * 24 * 60 * 60).timeIntervalSinceNow
-        guard seconds > 60 else { return }
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-        try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 }

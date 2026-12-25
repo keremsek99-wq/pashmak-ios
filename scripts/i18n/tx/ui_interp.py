@@ -66,11 +66,16 @@ r'Units 3 to 8: \(paidLetters) more letters, \(paidWords) words. Then \(readingC
     ru=r'Разделы 3–8: ещё \(Localized.russianCount(paidLetters, "буква", "буквы", "букв")) и \(Localized.russianCount(paidWords, "слово", "слова", "слов")). Затем \(Localized.russianCount(readingCount, "короткий текст", "коротких текста", "коротких текстов")).',
     es=r'Unidades 3 a 8: \(paidLetters) letras más y \(paidWords) palabras. Luego, \(readingCount) lecturas breves.',
     fr=r'Unités 3 à 8' + NB + r': \(paidLetters) lettres de plus, \(paidWords) mots. Puis \(readingCount) lectures courtes.'),
-r'Free for 7 days, then \(yearly) a year. Cancel in Settings at least 24 hours before day 7 and you pay nothing.': dict(
-    de=r'7 Tage kostenlos, danach \(yearly) pro Jahr. Kündigst du spätestens 24 Stunden vor Tag 7 in den Einstellungen, zahlst du nichts.',
-    ru=r'7 дней бесплатно, затем \(yearly) в год. Отмените в Настройках не позднее чем за 24 часа до 7-го дня, и вы ничего не заплатите.',
-    es=r'7 días gratis y luego \(yearly) al año. Cancela en Ajustes al menos 24 horas antes del día 7 y no pagarás nada.',
-    fr=r'7 jours gratuits, puis \(yearly) par an. Résilie dans Réglages au moins 24 heures avant le 7e jour et tu ne paies rien.'),
+r'7 days free, then \(yearly) a year. Renews automatically unless you cancel in Settings at least 24 hours before.': dict(
+    de=r'7 Tage kostenlos, danach \(yearly) pro Jahr. Verlängert sich automatisch, wenn du nicht spätestens 24 Stunden vorher in den Einstellungen kündigst.',
+    ru=r'7 дней бесплатно, затем \(yearly) в год. Продлевается автоматически, если не отменить в Настройках не позднее чем за 24 часа.',
+    es=r'7 días gratis y luego \(yearly) al año. Se renueva automáticamente salvo que canceles en Ajustes al menos 24 horas antes.',
+    fr=r'7 jours gratuits, puis \(yearly) par an. Renouvellement automatique sauf résiliation dans Réglages au moins 24 heures avant.'),
+r'\(letters) of 32 letters set so far. Your yearly plan starts on day 7 at \(price).': dict(
+    de=r'Schon \(letters) von 32 Buchstaben sitzen. Dein Jahresplan beginnt an Tag 7 für \(price).',
+    ru=r'Выучено букв: \(letters) из 32. Годовой план начнётся на 7-й день, цена — \(price).',
+    es=r'Ya tienes \(letters) de 32 letras. Tu plan anual empieza el día 7 por \(price).',
+    fr=r'Déjà \(letters) lettres sur 32 acquises. Ton forfait annuel commence le 7e jour pour \(price).'),
 r'\(yearly) a year. Renews automatically until you cancel in Settings.': dict(
     de=r'\(yearly) pro Jahr. Verlängert sich automatisch, bis du in den Einstellungen kündigst.',
     ru=r'\(yearly) в год. Продлевается автоматически, пока вы не отмените в Настройках.',

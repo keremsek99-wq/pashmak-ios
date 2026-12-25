@@ -13,7 +13,7 @@ const base = {
   day: "2026-12-26",
 };
 
-test("the allow-list is the eighteen Pashmak events", () => {
+test("the allow-list is the twenty-two Pashmak events", () => {
   assert.deepEqual(EVENT_NAMES, [
     "first_launch",
     "app_open",
@@ -33,6 +33,37 @@ test("the allow-list is the eighteen Pashmak events", () => {
     "reading_completed",
     "reglaze_done",
     "name_card_made",
+    "paywall_closed",
+    "plan_selected",
+    "notif_allowed",
+    "notif_denied",
+  ]);
+});
+
+test("paywall closes keep their source, plan picks their plan, notification answers where they were asked", () => {
+  const parsed = parseBatch({
+    events: [
+      { ...base, name: "paywall_closed", source: "lesson" },
+      { ...base, name: "plan_selected", source: "monthly" },
+      { ...base, name: "notif_allowed", source: "lesson" },
+      { ...base, name: "notif_denied", source: "trial" },
+      { ...base, name: "notif_allowed", source: "settings" },
+      { ...base, name: "paywall_closed", source: "trial" },
+      { ...base, name: "paywall_closed" },
+      { ...base, name: "plan_selected", source: "weekly" },
+      { ...base, name: "notif_denied", source: "onboarding" },
+      { ...base, name: "notif_allowed" },
+      { ...base, name: "notif_allowed", source: "lesson", lesson: 1 },
+    ],
+  });
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.deepEqual(parsed.events, [
+    { ...base, name: "paywall_closed", lesson: 0, source: "lesson" },
+    { ...base, name: "plan_selected", lesson: 0, source: "monthly" },
+    { ...base, name: "notif_allowed", lesson: 0, source: "lesson" },
+    { ...base, name: "notif_denied", lesson: 0, source: "trial" },
+    { ...base, name: "notif_allowed", lesson: 0, source: "settings" },
   ]);
 });
 

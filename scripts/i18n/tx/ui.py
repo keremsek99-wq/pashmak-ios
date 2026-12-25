@@ -159,7 +159,7 @@ T = {
 "Day 5": ("Tag 5", "День 5", "Día 5", "Jour 5"),
 "Reminder if allowed": ("Erinnerung, falls erlaubt", "Напомним, если разрешите", "Recordatorio, si lo permites", "Rappel si autorisé"),
 "Day 7": ("Tag 7", "День 7", "Día 7", "Jour 7"),
-"Trial ends": ("Testphase endet", "Конец пробного периода", "Termina la prueba", "Fin de l’essai"),
+"First payment": ("Erste Zahlung", "Первый платёж", "Primer pago", "Premier paiement"),
 "Yearly · 7 days free": ("Jährlich · 7 Tage kostenlos", "Годовая · 7 дней бесплатно", "Anual · 7 días gratis", "Annuel · 7 jours gratuits"),
 "Yearly": ("Jährlich", "Годовая", "Anual", "Annuel"),
 "Monthly": ("Monatlich", "Месячная", "Mensual", "Mensuel"),
@@ -279,9 +279,17 @@ T = {
     "Plus n’a pas pu être confirmé. Essaie «" + NB + "Restaurer les achats" + NB + "»."),
 "No active Plus purchase was found.": ("Kein aktiver Plus-Kauf gefunden.", "Активная покупка Plus не найдена.", "No se encontró ninguna compra activa de Plus.", "Aucun achat Plus actif trouvé."),
 "Your free week ends in 2 days": ("Deine kostenlose Woche endet in 2 Tagen", "Бесплатная неделя закончится через 2 дня", "Tu semana gratis termina en 2 días", "Ta semaine gratuite se termine dans 2 jours"),
-"Pashmak Plus starts on day 7. To cancel, open Settings, tap your name, then Subscriptions.": (
-    "Pashmak Plus startet an Tag 7. Zum Kündigen öffne Einstellungen, tippe auf deinen Namen und dann auf Abonnements.",
-    "Pashmak Plus начнётся на 7-й день. Чтобы отменить, откройте Настройки, нажмите на своё имя, затем «Подписки».",
-    "Pashmak Plus empieza el día 7. Para cancelar, abre Ajustes, toca tu nombre y luego Suscripciones.",
-    "Pashmak Plus commence le 7e jour. Pour résilier, ouvre Réglages, touche ton nom, puis Abonnements."),
+"Your next session is ready": ("Deine nächste Einheit ist bereit", "Следующее занятие готово", "Tu próxima sesión está lista", "Ta prochaine séance est prête"),
+"New letters are waiting in your courtyard. About five minutes.": (
+    "Neue Buchstaben warten in deinem Innenhof. Etwa fünf Minuten.",
+    "Во дворике вас ждут новые буквы. Около пяти минут.",
+    "Hay letras nuevas esperándote en tu patio. Unos cinco minutos.",
+    "De nouvelles lettres t’attendent dans ta cour. Environ cinq minutes."),
+"Want a reminder when tiles start to fade?": (
+    "Soll ich dich erinnern, wenn Kacheln verblassen?",
+    "Напоминать, когда плитки начнут тускнеть?",
+    "¿Te aviso cuando los azulejos empiecen a perder brillo?",
+    "Je te préviens quand des carreaux commencent à pâlir" + NB + "?"),
+"Remind me": ("Erinnern", "Напоминать", "Avísame", "Me prévenir"),
+"Not now": ("Nicht jetzt", "Не сейчас", "Ahora no", "Pas maintenant"),
 }

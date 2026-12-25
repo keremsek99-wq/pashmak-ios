@@ -29,6 +29,8 @@ final class AppModel: ObservableObject {
         } else {
             progress = LearnerProgress()
         }
+        // The day-5 reminder of a free week started later quotes this count.
+        FreeWeek.letters = progress.learnedLetterCount
     }
 
     private func save() {
@@ -95,7 +97,13 @@ final class AppModel: ObservableObject {
         progress = copy
         if copy.isDone(run.plan) {
             Telemetry.record(.lessonCompleted(FunnelLesson.number(for: run.plan)))
-            Task { await Reminders.reschedule(progress) }
+            let finished = Date()
+            Task {
+                let reglaze = await Reminders.reschedule(progress)
+                await TrialReminder.update(letters: progress.learnedLetterCount)
+                await TrialNudge.reschedule(lastActivity: finished, avoiding: reglaze,
+                                            hasNextSession: progress.nextSession() != nil)
+            }
         }
         return true
     }
@@ -106,9 +114,10 @@ final class AppModel: ObservableObject {
         Task { await Reminders.reschedule(progress) }
     }
 
-    func setReminders(_ on: Bool) async {
+    /// `source` is where the switch was flipped, for the funnel count of the system prompt's answer (FunnelNotif).
+    func setReminders(_ on: Bool, source: String = FunnelNotif.settings) async {
         if on {
-            let granted = await Reminders.requestPermission()
+            let granted = await NotificationPermission.request(source: source)
             progress.remindersOn = granted
         } else {
             progress.remindersOn = false
