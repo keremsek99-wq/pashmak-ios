@@ -120,7 +120,7 @@ final class Store: ObservableObject {
         await worker.value
     }
 
-    private static func inGracePeriod(_ t: Transaction) async -> Bool {
+    private static func inGracePeriod(_ t: StoreKit.Transaction) async -> Bool {
         guard let group = t.subscriptionGroupID,
               let statuses = try? await Product.SubscriptionInfo.status(for: group) else { return false }
         return statuses.contains { $0.state == .inGracePeriod }
