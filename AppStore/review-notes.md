@@ -25,7 +25,7 @@ AUDIO
 The Persian voices are generated with Microsoft Azure neural text-to-speech (fa-IR). The store text and the app say so; nothing claims recordings of people.
 
 DATA
-No account, no ads, no tracking (no ATT prompt needed). Progress is stored on the device. Anonymous usage signals are sent to TelemetryDeck (for example "session completed"), declared in the privacy label as Product Interaction, not linked to the user, used for analytics.
+No account, no ads, no tracking (no ATT prompt needed). Progress is stored on the device. From 1.2.0 the app sends anonymous aggregate counts to our own counter (for example "session 2 completed"): event name, app version, region code, app language and day, with no identifier of any kind. Declared in the privacy label as Product Interaction, not linked to the user, used for analytics.
 
 DIFFERENCES FROM THE DEVELOPER'S OTHER LANGUAGE APPS (Guideline 4.3)
 The same developer publishes Kartuli (Georgian) and Siang (Thai). Pashmak is a separate product for a different language and writing system, with its own content, mechanics, design and business model:

@@ -10,7 +10,7 @@ and everyday words in their written and spoken (Tehran) forms. Brand: Kāshi (gl
   pronunciations (`Pronunciation`), spaced review 1-3-7-16-35 days (`Review`), saved progress and free/paid access
   (`Progress`), and name spelling for the share card (`NameSpelling`).
 - `Pashmak/` — the app: `Design/` (palette, type, tiles, mascot), `Services/` (StoreKit 2, audio clips, reminders,
-  TelemetryDeck), `Features/` (onboarding, session steps, courtyard, paywall, name card, settings).
+  funnel counts), `Features/` (onboarding, session steps, courtyard, paywall, name card, settings).
 - `project.yml` — XcodeGen spec. The Xcode project is generated, not committed.
 
 ## Build
@@ -39,7 +39,7 @@ The scheme runs with `Pashmak/Pashmak.storekit`, so purchases work in the simula
 3. Repository secrets for TestFlight: `IOS_DIST_P12_BASE64`, `IOS_DIST_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
    `ASC_KEY_P8_BASE64`, `APPLE_TEAM_ID`, `ASC_APP_ID`. The provisioning profile is created by `scripts/asc_signing.py`.
 4. Repository secrets for audio: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`.
-5. TelemetryDeck: create an app and put its ID in `project.yml` (`TELEMETRYDECK_APP_ID`). Empty keeps analytics off.
+5. Funnel counts: anonymous counters sent to `PashmakFunnelEndpoint` in `Pashmak/Info.plist` (a Cloudflare Worker, see `telemetry-worker/README.md`). Empty turns sending off; DEBUG builds do not send.
 6. GitHub Pages from `docs/` on `main`. Privacy URL `https://keremsek99-wq.github.io/pashmak-ios/privacy`,
    terms `…/terms`, support `…/`.
 7. App Privacy in App Store Connect: Usage Data → Product Interaction, not linked to the user, not used for tracking,

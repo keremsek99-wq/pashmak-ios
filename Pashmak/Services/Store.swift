@@ -10,6 +10,15 @@ final class Store: ObservableObject {
         case yearly = "com.keremsekerci.pashmak.yearly"
         case monthly = "com.keremsekerci.pashmak.monthly"
         case lifetime = "com.keremsekerci.pashmak.lifetime"
+
+        /// The plan name the funnel counts use.
+        var funnelName: String {
+            switch self {
+            case .yearly: return "yearly"
+            case .monthly: return "monthly"
+            case .lifetime: return "lifetime"
+            }
+        }
     }
 
     enum Phase: Equatable {
@@ -135,6 +144,7 @@ final class Store: ObservableObject {
             case .success(let result):
                 guard case .verified(let t) = result, t.productID == plan.rawValue else {
                     phase = .failed(L.t("The purchase could not be verified.", "Satın alma doğrulanamadı."))
+                    Telemetry.record(.purchaseFailed)
                     return
                 }
                 await t.finish()
@@ -143,24 +153,28 @@ final class Store: ObservableObject {
                       t.expirationDate.map({ $0 > Date() }) ?? true else {
                     phase = .failed(L.t("Plus could not be confirmed. Try Restore Purchases.",
                                         "Plus doğrulanamadı. Satın alımları geri yüklemeyi dene."))
+                    Telemetry.record(.purchaseFailed)
                     return
                 }
                 phase = .ready
                 let trial = startsTrial && t.offerType == .introductory
                 if trial { trialEligible = false }
-                Analytics.signal(trial ? "trial_start" : "purchase", ["plan": plan.rawValue])
+                Telemetry.record(trial ? .trialStarted(plan.funnelName) : .purchaseSuccess(plan.funnelName))
                 if trial { await TrialReminder.schedule(from: t.purchaseDate) }
             case .pending:
                 phase = hasPlus ? .ready : .pending
             case .userCancelled:
                 phase = .ready
+                Telemetry.record(.purchaseCancelled)
             @unknown default:
                 phase = .ready
             }
         } catch StoreKitError.userCancelled {
             phase = .ready
+            Telemetry.record(.purchaseCancelled)
         } catch {
             phase = .failed(error.localizedDescription)
+            Telemetry.record(.purchaseFailed)
         }
     }
 
@@ -168,6 +182,8 @@ final class Store: ObservableObject {
         guard canRestore else { return }
         restoring = true
         defer { restoring = false }
+        Telemetry.record(.restoreTapped)
+        let hadPlus = hasPlus
         var errorMessage: String?
         do {
             try await AppStore.sync()
@@ -177,6 +193,7 @@ final class Store: ObservableObject {
             errorMessage = error.localizedDescription
         }
         await refresh()
+        if hasPlus && !hadPlus { Telemetry.record(.restoreSuccess) }
         guard !hasPlus, phase != .pending, phase != .loading else { return }
         phase = .failed(errorMessage ?? L.t("No active Plus purchase was found.",
                                             "Etkin bir Plus satın alımı bulunamadı."))

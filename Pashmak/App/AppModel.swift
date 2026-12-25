@@ -46,6 +46,7 @@ final class AppModel: ObservableObject {
         updated.reason = reason
         updated.onboardingDone = true
         progress = updated
+        Telemetry.record(.onboardingDone)
     }
 
     func answerListening(_ card: ListeningCard, choice: Word) -> Bool {
@@ -64,7 +65,7 @@ final class AppModel: ObservableObject {
         var updated = progress
         if updated.finishReading(reading, hasPlus: hasPlus) {
             progress = updated
-            Analytics.signal("reading_complete", ["reading": reading.id])
+            Telemetry.record(.readingCompleted)
         }
         Task { await Reminders.reschedule(progress) }
     }
@@ -93,10 +94,7 @@ final class AppModel: ObservableObject {
         guard copy.answerLesson(run, at: position, success: success, hasPlus: hasPlus) else { return false }
         progress = copy
         if copy.isDone(run.plan) {
-            Analytics.signal("session_complete", ["session": run.plan.id])
-            if run.plan.closingLine != nil {
-                Analytics.signal("unit_complete", ["unit": String(run.plan.unit)])
-            }
+            Telemetry.record(.lessonCompleted(FunnelLesson.number(for: run.plan)))
             Task { await Reminders.reschedule(progress) }
         }
         return true
@@ -104,7 +102,7 @@ final class AppModel: ObservableObject {
 
     func finishReglaze(count: Int) {
         progress.sessionDates.append(Date())
-        Analytics.signal("reglaze_done", ["items": String(count)])
+        Telemetry.record(.reglazeDone)
         Task { await Reminders.reschedule(progress) }
     }
 

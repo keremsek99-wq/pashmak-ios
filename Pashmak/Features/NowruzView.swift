@@ -42,7 +42,6 @@ struct NowruzView: View {
             }
         }
         .onAppear {
-            Analytics.signal("nowruz_view")
             render()
         }
     }

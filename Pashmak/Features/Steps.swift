@@ -264,9 +264,6 @@ struct BuildWordStep: View {
                     guard !confirmed else { return }
                     confirmed = true
                     onDone()
-                    if firstWord {
-                        Analytics.signal("first_word_build", ["unassisted": hint ? "no" : "yes"])
-                    }
                 }
                 .buttonStyle(PrimaryButtonStyle())
             } else {

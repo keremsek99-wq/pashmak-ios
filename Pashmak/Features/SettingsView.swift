@@ -78,7 +78,7 @@ struct SettingsView: View {
                 }
             }
             .fullScreenCover(isPresented: $paywall) {
-                PaywallView(context: .locked) { paywall = false }
+                PaywallView(context: .locked, source: FunnelSource.settings) { paywall = false }
             }
             .manageSubscriptionsSheet(isPresented: $manage)
         }
