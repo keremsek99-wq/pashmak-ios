@@ -96,8 +96,9 @@ Privacy Policy: https://keremsek99-wq.github.io/pashmak-ios/privacy
 
 ## German · `de-DE`
 
-**Name (24/30)**  
-`Pashmak: Persisch lernen`
+**Name (30/30)**  
+`Pashmak: Persisch-Farsi lernen`  
+App Store Connect refused `Pashmak: Persisch lernen` on 25.12.2026 (name already in use).
 
 **Subtitle (30/30)**  
 `Farsi: Alphabet, Lesen, Wörter`
@@ -150,8 +151,9 @@ Datenschutz: https://keremsek99-wq.github.io/pashmak-ios/privacy
 
 ## Turkish · `tr`
 
-**Name (21/30)**  
-`Pashmak: Farsça Öğren`
+**Name (22/30)**  
+`Pashmak · Farsça Öğren`  
+App Store Connect refused `Pashmak: Farsça Öğren` on 25.12.2026 (name already in use), so the Turkish name stays as in 1.1.0.
 
 **Subtitle (28/30)**  
 `Fars alfabesi, okuma, kelime`
