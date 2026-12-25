@@ -31,8 +31,8 @@ The scheme runs with `Pashmak/Pashmak.storekit`, so purchases work in the simula
 
 ## One-time setup
 
-1. App ID `com.keremsekerci.pashmak`, then an app record named **Pashmak · Persian & Farsi**
-   (subtitle **Learn to read, tile by tile**), primary category Education.
+1. App ID `com.keremsekerci.pashmak`, then an app record named **Pashmak: Learn Persian & Farsi**
+   (subtitle **Alphabet, reading, first words**), primary category Education.
 2. Subscription group **Pashmak Plus** with `com.keremsekerci.pashmak.yearly` (1 year, 7-day free introductory offer)
    and `com.keremsekerci.pashmak.monthly` (1 month). Non-consumable `com.keremsekerci.pashmak.lifetime`.
    Working prices (Varsayım, to be confirmed): 39.99 USD/year, 7.99 USD/month, 69.99 USD lifetime. Family Sharing on.
