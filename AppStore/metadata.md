@@ -35,23 +35,24 @@ Screenshots: the required App Store Connect slot is now iPhone 6.1"/6.3" (1206×
 | tr | Pashmak Plus | Pashmak Plus | Pashmak Ömür Boyu | Ünite 3–8: tüm harfler ve kelimeler |
 | ru | Pashmak Plus | Pashmak Plus | Pashmak навсегда | Разделы 3–8: все буквы и слова |
 | es-ES | Pashmak Plus | Pashmak Plus | Pashmak para siempre | Unidades 3 a 8: todas las letras y palabras |
+| es-MX | Pashmak Plus | Pashmak Plus | Pashmak para siempre | Unidades 3 a 8: todas las letras y palabras |
 | fr-FR | Pashmak Plus | Pashmak Plus | Pashmak à vie | Unités 3 à 8 : toutes les lettres et tous les mots |
 
 Country prices: start from the USD prices above with Apple's automatic equalization; a per-country decision (TR, RU storefronts) is Kerem's (release checklist item).
 
 ## English (U.S.) — primary · `en-US`
 
-**Name (25/30)**  
-`Pashmak · Persian & Farsi`
+**Name (30/30)**  
+`Pashmak: Learn Persian & Farsi`
 
-**Subtitle (27/30)**  
-`Learn to read, tile by tile`
+**Subtitle (30/30)**  
+`Alphabet, reading, first words`
 
 **Promotional text (152/170)**  
 Read your first Persian word in one minute. Then all 32 letters, joined tile by tile, with written and spoken Persian side by side. No streaks to break.
 
-**Keywords (94/100)**  
-`alphabet,letters,script,iran,iranian,language,beginners,words,writing,vocabulary,nowruz,tehran`
+**Keywords (99/100)**  
+`letters,script,iran,iranian,language,beginners,read,course,writing,vocabulary,lessons,nowruz,tehran`
 
 **Description (2059/4000)**
 
@@ -95,17 +96,17 @@ Privacy Policy: https://keremsek99-wq.github.io/pashmak-ios/privacy
 
 ## German · `de-DE`
 
-**Name (26/30)**  
-`Pashmak · Persisch & Farsi`
+**Name (24/30)**  
+`Pashmak: Persisch lernen`
 
 **Subtitle (30/30)**  
-`Persische Schrift lesen lernen`
+`Farsi: Alphabet, Lesen, Wörter`
 
 **Promotional text (165/170)**  
 Lies dein erstes persisches Wort in einer Minute. Dann alle 32 Buchstaben, Kachel für Kachel verbunden, Schrift- und Alltagssprache nebeneinander. Ohne Serien-Druck.
 
-**Keywords (95/100)**  
-`alphabet,buchstaben,iran,sprache,anfänger,wörter,vokabeln,schreiben,nowruz,teheran,kurs,lektion`
+**Keywords (97/100)**  
+`persische,schrift,buchstaben,iran,sprache,anfänger,vokabeln,schreiben,nowruz,teheran,kurs,lektion`
 
 **Description (2394/4000)**
 
@@ -149,17 +150,17 @@ Datenschutz: https://keremsek99-wq.github.io/pashmak-ios/privacy
 
 ## Turkish · `tr`
 
-**Name (22/30)**  
-`Pashmak · Farsça Öğren`
+**Name (21/30)**  
+`Pashmak: Farsça Öğren`
 
-**Subtitle (24/30)**  
-`Fars alfabesi, karo karo`
+**Subtitle (28/30)**  
+`Fars alfabesi, okuma, kelime`
 
 **Promotional text (142/170)**  
 İlk Farsça kelimeni bir dakikada oku. Sonra 32 harfin hepsini, karo karo birleştirerek; yazı ve konuşma Farsçası yan yana. Bozulacak seri yok.
 
-**Keywords (94/100)**  
-`farsi,alfabe,harfler,okuma,yazma,kelimeler,iran,dil,başlangıç,nevruz,tahran,ders,kelime,sözlük`
+**Keywords (93/100)**  
+`farsi,alfabe,harfler,yazma,kelimeler,iran,dil,başlangıç,nevruz,tahran,ders,sözlük,farsca,kurs`
 
 **Description (2069/4000)**
 
@@ -203,17 +204,17 @@ Gizlilik Politikası: https://keremsek99-wq.github.io/pashmak-ios/privacy
 
 ## Russian · `ru`
 
-**Name (28/30)**  
-`Pashmak · Персидский и фарси`
+**Name (30/30)**  
+`Pashmak: Персидский язык фарси`
 
-**Subtitle (27/30)**  
-`Персидский алфавит и чтение`
+**Subtitle (29/30)**  
+`Алфавит, чтение, первые слова`
 
 **Promotional text (148/170)**  
 Прочитайте первое персидское слово за минуту. Затем все 32 буквы, соединяя их плитка за плиткой, с письменной и разговорной формой рядом. Без серий.
 
-**Keywords (91/100)**  
-`учить,язык,буквы,письмо,слова,иран,тегеран,новруз,уроки,для начинающих,словарь,письменность`
+**Keywords (94/100)**  
+`учить,изучение,буквы,письмо,иран,тегеран,новруз,уроки,для начинающих,словарь,письменность,курс`
 
 **Description (2252/4000)**
 
@@ -257,17 +258,17 @@ Pashmak учит читать по-персидски (фарси) с нуля, 
 
 ## Spanish (Spain) · `es-ES`
 
-**Name (23/30)**  
-`Pashmak · Persa y Farsi`
+**Name (30/30)**  
+`Pashmak: Aprende persa y farsi`
 
-**Subtitle (30/30)**  
-`Alfabeto persa: aprende a leer`
+**Subtitle (28/30)**  
+`Alfabeto, lectura y palabras`
 
 **Promotional text (161/170)**  
 Lee tu primera palabra persa en un minuto. Después las 32 letras, unidas azulejo a azulejo, con el persa escrito y el hablado lado a lado. Sin rachas que romper.
 
-**Keywords (94/100)**  
-`letras,iran,idioma,principiantes,palabras,escritura,vocabulario,nowruz,teherán,curso,lecciones`
+**Keywords (99/100)**  
+`letras,iran,idioma,leer,aprender,principiantes,escritura,vocabulario,nowruz,teherán,curso,lecciones`
 
 **Description (2225/4000)**
 
@@ -309,19 +310,73 @@ Términos de uso: https://keremsek99-wq.github.io/pashmak-ios/terms
 Política de privacidad: https://keremsek99-wq.github.io/pashmak-ios/privacy
 ```
 
+## Spanish (Mexico) · `es-MX`
+
+**Name (30/30)**  
+`Pashmak: Aprende persa y farsi`
+
+**Subtitle (28/30)**  
+`Alfabeto, lectura y palabras`
+
+**Promotional text (161/170)**  
+Lee tu primera palabra persa en un minuto. Después las 32 letras, unidas azulejo a azulejo, con el persa escrito y el hablado lado a lado. Sin rachas que romper.
+
+**Keywords (98/100)**  
+`learn,persian,alphabet,language,read,letters,iran,iranian,idioma,aprender,letras,curso,vocabulario`
+
+**Description (2225/4000)**
+
+```
+El persa parece una sola línea continua hasta que alguien te enseña dónde se corta. بابا son dos pares de letras, y puedes leerla en tu primer minuto.
+
+Pashmak te enseña a leer persa (farsi) desde cero, en sesiones de tres a cinco minutos.
+
+QUÉ APRENDES
+• Las 32 letras, en el orden que abre antes más palabras reales. Al terminar la unidad 2 puedes leer 853 de las 20,000 palabras persas más frecuentes.
+• Cada letra en sus formas (aislada, inicial, media, final) y las ocho letras que nunca se unen por la izquierda
+• 91 palabras cotidianas de familia, viajes, amor y poesía
+• Persa escrito y hablado lado a lado: los libros escriben خانه, en Teherán se dice خونه
+• Ocho frases reales, una al final de cada unidad; la última, un verso de Saadi
+
+CÓMO ES UNA SESIÓN
+• Conoce dos letras y sus formas
+• Encuéntralas entre otras parecidas: ب پ ت ث solo se distinguen por sus puntos
+• Construye palabras azulejo a azulejo, de derecha a izquierda
+• Lee cada palabra primero en tu cabeza y luego toca «Mostrar sonido»
+• Las letras que aprendiste vuelven al comienzo de la siguiente sesión
+
+SIN RACHAS
+Cada letra que aprendes se convierte en un azulejo esmaltado de tu patio. Cuando a un azulejo le toca repaso, pierde un poco de brillo, y dos minutos de reesmaltado lo recuperan. Si te saltas un día, no se rompe nada.
+
+TU NOMBRE EN PERSA
+Escribe tu nombre, míralo en letras persas y compártelo como tarjeta.
+
+EMPIEZA GRATIS
+Las unidades 1 y 2 (8 letras, 20 palabras) son gratis. Pashmak Plus abre las unidades 3 a 8: anual con 7 días de prueba gratis, mensual o una compra única para siempre. Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo en curso. Puedes gestionarlas en los ajustes de tu ID de Apple.
+
+LAS VOCES
+Las palabras, las frases y las 112 lecturas las leen dos voces persas generadas por IA (síntesis de voz neuronal); las lecturas, en forma escrita y hablada. No son grabaciones de personas. La práctica de escucha usa palabras sueltas.
+
+PRIVADO
+Sin cuenta y sin anuncios. Tu progreso se queda en tu iPhone.
+
+Términos de uso: https://keremsek99-wq.github.io/pashmak-ios/terms
+Política de privacidad: https://keremsek99-wq.github.io/pashmak-ios/privacy
+```
+
 ## French · `fr-FR`
 
-**Name (24/30)**  
-`Pashmak · Persan & Farsi`
+**Name (28/30)**  
+`Pashmak: Apprendre le persan`
 
-**Subtitle (26/30)**  
-`Apprendre à lire le persan`
+**Subtitle (27/30)**  
+`Farsi : alphabet et lecture`
 
 **Promotional text (159/170)**  
 Lis ton premier mot persan en une minute. Puis les 32 lettres, assemblées carreau par carreau, avec le persan écrit et parlé côte à côte. Aucune série à tenir.
 
-**Keywords (98/100)**  
-`alphabet,lettres,iran,langue,débutant,mots,écriture,vocabulaire,norouz,nowruz,téhéran,cours,leçons`
+**Keywords (94/100)**  
+`lettres,iran,langue,lire,débutant,mots,écriture,vocabulaire,norouz,nowruz,téhéran,cours,leçons`
 
 **Description (2393/4000)**
 
@@ -367,6 +422,8 @@ Politique de confidentialité : https://keremsek99-wq.github.io/pashmak-ios/pri
 
 - Every description says the voices are AI-generated. From 1.2.0 the voices paragraph says all 112 readings are voiced (450 clips merged from audio/readings-1-1-201); the 1.1.0 text in App Store Connect still says the readings are text only, which is right for 1.1.0. Analytics is off (no TelemetryDeck ID), so no description mentions usage statistics.
 - What's New texts: `AppStore/whats-new.json` (1.1.0 as submitted, 1.2.0 draft).
-- From 1.2.0 the interface and course text are in all six listing languages (en, tr, de, ru, es, fr), so no description mentions an English interface. Until 1.2.0 is live, the German and Russian listings should keep the "interface is English" line, and Spanish and French should not go live.
+- From 1.2.0 the interface and course text are in all six languages the listing uses (en, tr, de, ru, es, fr; `es-MX` uses the Spanish one), so no description mentions an English interface. Until 1.2.0 is live, the German and Russian listings should keep the "interface is English" line, and Spanish and French should not go live.
 - Words already in the name or subtitle are not repeated in keywords; Apple indexes them from there.
+- Names changed 25.12.2026 for 1.2.0: the old `Pashmak · Persian & Farsi` had no "Learn" and the old subtitle no "alphabet"; the app was not in the first App Store web results (US) for "learn persian" or "farsi alphabet". Do not change name, subtitle, keywords or screenshots again for 14 days after 1.2.0 goes live, so the effect can be read.
+- `es-MX` is there for Mexico and Latin America, and because the US store also shows Spanish (Mexico), which it does not do for `es-ES`. Its keywords mix Spanish and English for that reason. Use the `es` screenshot set.
 - Not used anywhere: competitor names, the studio's other apps, "native speaker" or "recorded" claims, "Ottoman".

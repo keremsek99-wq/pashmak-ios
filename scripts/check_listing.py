@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks AppStore/listing.json against App Store Connect limits and the listing rules of this app."""
-import json, os, sys
+import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIMITS = {"name": 30, "subtitle": 30, "promotionalText": 170, "keywords": 100, "description": 4000}
 BANNED = ["duolingo", "kartuli", "siang", "native speaker", "recorded by", "muttersprachler", "anadili", "носител", "osmanlı"]
@@ -19,7 +19,7 @@ for locale, fields in listing.items():
         print("  keywords: spaces around commas waste characters"); problems += 1
     words = [w for w in kw.split(",")]
     title = (fields["name"] + " " + fields["subtitle"]).lower()
-    repeated = [w for w in words if w and w in title.split()]
+    repeated = [w for w in words if w and w in re.findall(r"\w+", title)]
     if repeated:
         print(f"  keywords repeat title words: {repeated}")
     text = " ".join(fields.values()).lower()
