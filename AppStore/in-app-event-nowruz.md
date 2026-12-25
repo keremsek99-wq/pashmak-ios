@@ -31,7 +31,7 @@ Nothing here is created or submitted in App Store Connect. Creating and submitti
 
 ## What the event opens
 
-A free page in the app: the letter س, the seven things of the Haft-sin table (سبزه sprouts, سمنو samanu, سنجد oleaster, سیر garlic, سیب apple, سماق sumac, سرکه vinegar) with what each stands for, the greetings نوروز مبارک and سال نو مبارک, and a greeting card to share (with the learner's name in Persian if they made a name card). Analytics signal: `nowruz_view`.
+A free page in the app: the letter س, the seven things of the Haft-sin table (سبزه sprouts, سمنو samanu, سنجد oleaster, سیر garlic, سیب apple, سماق sumac, سرکه vinegar) with what each stands for, the greetings نوروز مبارک and سال نو مبارک, and a greeting card to share (with the learner's name in Persian if they made a name card). From 1.2.0 the app's own counts do not include a Nowruz page view; read the event in App Store Connect (In-App Events analytics).
 
 ## Timeline risk
 
