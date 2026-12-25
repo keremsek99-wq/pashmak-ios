@@ -79,7 +79,7 @@ On the phone, `first_launch`, `onboarding_done`, `free_limit_reached`, each `onb
 
 1. `cd telemetry-worker && npm ci`
 2. `npx wrangler login` (the Cloudflare account that runs `kartuli-funnel`)
-3. `npx wrangler d1 create pashmak-funnel`, then put the printed `database_id` into `wrangler.toml`
+3. `database_id` in `wrangler.toml` is the deployed database `pashmak-funnel` (`1688182f-683d-4d57-9215-cb5404625e4d`). Create a new one with `npx wrangler d1 create pashmak-funnel` only if it is gone.
 4. `npx wrangler d1 migrations apply pashmak-funnel --remote`
 5. `npx wrangler deploy`
 6. Choose a long random token and set it without writing it into the repo: `npx wrangler secret put SUMMARY_TOKEN`

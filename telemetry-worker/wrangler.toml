@@ -11,9 +11,9 @@ enabled = true
 enabled = true
 
 # SUMMARY_TOKEN is a secret: `npx wrangler secret put SUMMARY_TOKEN`. Do not put it in this file.
-# database_id is filled in after `npx wrangler d1 create pashmak-funnel` (it is not a secret).
+# Deployed database `pashmak-funnel` (created 2026-12-25 in the Cloudflare dashboard, table from migrations/0001_counts.sql).
 [[d1_databases]]
 binding = "DB"
 database_name = "pashmak-funnel"
-database_id = "REPLACE_AFTER_D1_CREATE"
+database_id = "1688182f-683d-4d57-9215-cb5404625e4d"
 migrations_dir = "migrations"
