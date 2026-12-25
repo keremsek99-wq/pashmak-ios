@@ -19,7 +19,8 @@ public struct FunnelEvent: Equatable, Sendable {
         "first_launch", "app_open", "onboarding_step", "onboarding_done", "lesson_step", "lesson_completed",
         "free_limit_reached", "paywall_shown", "buy_tapped", "trial_started", "purchase_success",
         "purchase_failed", "purchase_cancelled", "restore_tapped", "restore_success",
-        "reading_completed", "reglaze_done", "name_card_made"
+        "reading_completed", "reglaze_done", "name_card_made",
+        "paywall_closed", "plan_selected", "notif_allowed", "notif_denied"
     ]
 
     public static let firstLaunch = FunnelEvent(name: "first_launch")
@@ -63,6 +64,21 @@ public struct FunnelEvent: Equatable, Sendable {
 
     public static func purchaseSuccess(_ plan: String) -> FunnelEvent {
         FunnelEvent(name: "purchase_success", source: plan)
+    }
+
+    /// The paywall was closed without a purchase, by where it was opened from (FunnelSource).
+    public static func paywallClosed(_ source: String) -> FunnelEvent {
+        FunnelEvent(name: "paywall_closed", source: source)
+    }
+
+    /// A plan the learner picked on the paywall, other than the one already selected (FunnelPlan).
+    public static func planSelected(_ plan: String) -> FunnelEvent {
+        FunnelEvent(name: "plan_selected", source: plan)
+    }
+
+    /// The answer to the system notification prompt, by where it was asked (FunnelNotif).
+    public static func notifAnswered(_ allowed: Bool, _ source: String) -> FunnelEvent {
+        FunnelEvent(name: allowed ? "notif_allowed" : "notif_denied", source: source)
     }
 }
 
@@ -134,9 +150,18 @@ public enum FunnelOnboarding {
     public static let allowed: Set<String> = [word, read, why]
 }
 
-/// The plan names sent with `buy_tapped`, `trial_started` and `purchase_success`.
+/// The plan names sent with `buy_tapped`, `plan_selected`, `trial_started` and `purchase_success`.
 public enum FunnelPlan {
     public static let allowed: Set<String> = ["yearly", "monthly", "lifetime"]
+}
+
+/// Where the system notification prompt was asked: the reminder offer after a session (`lesson`),
+/// the start of the free week (`trial`), or the reminder switch in Settings.
+public enum FunnelNotif {
+    public static let lesson = "lesson"
+    public static let trial = "trial"
+    public static let settings = "settings"
+    public static let allowed: Set<String> = [lesson, trial, settings]
 }
 
 public enum FunnelDimensions {
@@ -279,9 +304,36 @@ public struct FunnelMemory: Codable, Equatable, Sendable {
     public var buyTapped = false
     /// "lesson:step" pairs already reported.
     public var steps: [String] = []
+    /// Paywall sources closed without buying: once per person and source, like `paywall_shown`.
+    public var paywallClosed: [String] = []
+    /// Plans picked on the paywall: once per person and plan.
+    public var plansSelected: [String] = []
     public var pending: [FunnelRecord] = []
 
     public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case firstLaunch, appOpenDay, onboarding, onboardingSteps, freeLimit, lessons, paywallSources,
+             buyTapped, steps, paywallClosed, plansSelected, pending
+    }
+
+    /// A memory saved by an older build has no entry for the newer fields. Keep what it has,
+    /// so an update never counts a person's first launch or sessions a second time.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        firstLaunch = try c.decodeIfPresent(Bool.self, forKey: .firstLaunch) ?? false
+        appOpenDay = try c.decodeIfPresent(String.self, forKey: .appOpenDay)
+        onboarding = try c.decodeIfPresent(Bool.self, forKey: .onboarding) ?? false
+        onboardingSteps = try c.decodeIfPresent([String].self, forKey: .onboardingSteps) ?? []
+        freeLimit = try c.decodeIfPresent(Bool.self, forKey: .freeLimit) ?? false
+        lessons = try c.decodeIfPresent([Int].self, forKey: .lessons) ?? []
+        paywallSources = try c.decodeIfPresent([String].self, forKey: .paywallSources) ?? []
+        buyTapped = try c.decodeIfPresent(Bool.self, forKey: .buyTapped) ?? false
+        steps = try c.decodeIfPresent([String].self, forKey: .steps) ?? []
+        paywallClosed = try c.decodeIfPresent([String].self, forKey: .paywallClosed) ?? []
+        plansSelected = try c.decodeIfPresent([String].self, forKey: .plansSelected) ?? []
+        pending = try c.decodeIfPresent([FunnelRecord].self, forKey: .pending) ?? []
+    }
 }
 
 public struct FunnelContext: Equatable, Sendable {
@@ -346,7 +398,7 @@ public protocol FunnelTransport: Sendable {
 
 /// Queues events on device and posts them when it can. Recording never throws.
 /// `first_launch`, `onboarding_done`, `free_limit_reached`, each first-run screen, each session number,
-/// each session step, each paywall source and the first Buy tap are kept once per install.
+/// each session step, each paywall source shown or closed, each plan picked and the first Buy tap are kept once per install.
 /// `app_open` is kept once per UTC day. The other events are kept every time.
 public actor FunnelLog {
     public static let pendingCap = 50
@@ -463,6 +515,23 @@ public actor FunnelLog {
             source = raw
         case "trial_started", "purchase_success":
             guard let raw = event.source, FunnelPlan.allowed.contains(raw) else { return nil }
+            lesson = nil
+            source = raw
+        case "paywall_closed":
+            guard let raw = event.source, FunnelSource.allowed.contains(raw) else { return nil }
+            if memory.paywallClosed.contains(raw) { return nil }
+            memory.paywallClosed.append(raw)
+            lesson = nil
+            source = raw
+        case "plan_selected":
+            guard let raw = event.source, FunnelPlan.allowed.contains(raw) else { return nil }
+            if memory.plansSelected.contains(raw) { return nil }
+            memory.plansSelected.append(raw)
+            lesson = nil
+            source = raw
+        case "notif_allowed", "notif_denied":
+            // The system asks once per install, so the answer needs no memory of its own.
+            guard let raw = event.source, FunnelNotif.allowed.contains(raw) else { return nil }
             lesson = nil
             source = raw
         case "lesson_step":

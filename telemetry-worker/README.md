@@ -17,7 +17,7 @@ One D1 row per combination of:
 | `env` | `appstore`, `testflight`, or `debug` |
 | `day` | UTC calendar day, `yyyy-MM-dd` |
 | `lesson` | Session number (unit 1 session 1 is 1, unit 8 session 3 is 24) for `lesson_completed` and `lesson_step`, otherwise `0` |
-| `source` | For `paywall_shown`: `lesson` (a locked session), `reading` (a locked reading), `settings` or `onboarding`. For `lesson_step`: the step, such as `meet1`, `pick2`, `read3`, `review1`, `line` or `win`. For `onboarding_step`: `word`, `read` or `why`. For `buy_tapped`, `trial_started` and `purchase_success`: `yearly`, `monthly` or `lifetime`. Otherwise empty |
+| `source` | For `paywall_shown` and `paywall_closed`: `lesson` (a locked session), `reading` (a locked reading), `settings` or `onboarding`. For `notif_allowed` and `notif_denied`: `lesson` (the reminder offer after a session), `trial` (the start of the free week) or `settings`. For `lesson_step`: the step, such as `meet1`, `pick2`, `read3`, `review1`, `line` or `win`. For `onboarding_step`: `word`, `read` or `why`. For `buy_tapped`, `plan_selected`, `trial_started` and `purchase_success`: `yearly`, `monthly` or `lifetime`. Otherwise empty |
 | `n` | How many reports fell in that bucket |
 
 A report that does not match the allow-list is ignored. Fields other than the ones above are ignored, so a client bug cannot start storing an identifier.
@@ -68,12 +68,13 @@ Same list as `FunnelEvent.allowedNames` in `PashmakKit/Sources/PashmakKit/Funnel
 - `lesson_step` (requires `lesson`, 1 through 6, and `source`: `meet`, `pick`, `build`, `read` or `review` followed by 1 to 9, or `line`, `message` or `win`)
 - `lesson_completed` (requires `lesson`, 1 through 64)
 - `free_limit_reached` (the first locked session or reading was tapped)
-- `paywall_shown` (requires `source`: `lesson`, `reading`, `settings` or `onboarding`)
-- `buy_tapped`, `trial_started`, `purchase_success` (require `source`: `yearly`, `monthly` or `lifetime`)
+- `paywall_shown`, `paywall_closed` (require `source`: `lesson`, `reading`, `settings` or `onboarding`; closed means closed without buying)
+- `plan_selected` (a plan picked other than the one already selected), `buy_tapped`, `trial_started`, `purchase_success` (require `source`: `yearly`, `monthly` or `lifetime`)
+- `notif_allowed`, `notif_denied` (the answer to the system notification prompt; require `source`: `lesson`, `trial` or `settings`)
 - `purchase_failed`, `purchase_cancelled`, `restore_tapped`, `restore_success`
 - `reading_completed`, `reglaze_done`, `name_card_made`
 
-On the phone, `first_launch`, `onboarding_done`, `free_limit_reached`, each `onboarding_step`, each session number and each `lesson_step` (per session and step) are queued once per install, and so are `paywall_shown` per source and `buy_tapped`. These count people, not openings. `app_open` is queued once per UTC day. The others are queued every time. Erasing progress does not reset the once-per-install flags.
+On the phone, `first_launch`, `onboarding_done`, `free_limit_reached`, each `onboarding_step`, each session number and each `lesson_step` (per session and step) are queued once per install, and so are `paywall_shown` and `paywall_closed` per source, `plan_selected` per plan and `buy_tapped`. These count people, not openings. The system asks about notifications once per install, so `notif_allowed` / `notif_denied` come at most once too. `app_open` is queued once per UTC day. The others are queued every time. Erasing progress does not reset the once-per-install flags.
 
 ## Deploy
 

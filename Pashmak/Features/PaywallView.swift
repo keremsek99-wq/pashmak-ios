@@ -34,6 +34,7 @@ struct PaywallView: View {
     private func closeOnce(unlocked: Bool) {
         guard !didClose else { return }
         didClose = true
+        if !unlocked && !demo { Telemetry.record(.paywallClosed(source)) }
         if unlocked { onUnlock() } else { onClose() }
     }
 
@@ -74,6 +75,7 @@ struct PaywallView: View {
     }
 
     private var perMonth: String? { demo ? "$3.33" : store.yearlyPerMonth }
+    private var zero: String? { demo ? "$0.00" : store.zeroPrice }
     private var saving: Int? { demo ? 58 : store.yearlySaving }
 
     var body: some View {
@@ -211,11 +213,11 @@ struct PaywallView: View {
         let monthly = price(.monthly)
         switch plan {
         case .yearly where offersFreeWeek:
-            return L.t("Free for 7 days, then \(yearly) a year. Cancel in Settings at least 24 hours before day 7 and you pay nothing.", "7 gün ücretsiz, sonra yıllık \(yearly). 7. günden en az 24 saat önce Ayarlar'dan iptal edersen hiç ödemezsin.",
-                de: "7 Tage kostenlos, danach \(yearly) pro Jahr. Kündigst du spätestens 24 Stunden vor Tag 7 in den Einstellungen, zahlst du nichts.",
-                ru: "7 дней бесплатно, затем \(yearly) в год. Отмените в Настройках не позднее чем за 24 часа до 7-го дня, и вы ничего не заплатите.",
-                es: "7 días gratis y luego \(yearly) al año. Cancela en Ajustes al menos 24 horas antes del día 7 y no pagarás nada.",
-                fr: "7 jours gratuits, puis \(yearly) par an. Résilie dans Réglages au moins 24 heures avant le 7e jour et tu ne paies rien.")
+            return L.t("7 days free, then \(yearly) a year. Renews automatically unless you cancel in Settings at least 24 hours before.", "7 gün ücretsiz, sonra yıllık \(yearly). Yenilemeden en az 24 saat önce Ayarlar'dan iptal etmezsen otomatik yenilenir.",
+                de: "7 Tage kostenlos, danach \(yearly) pro Jahr. Verlängert sich automatisch, wenn du nicht spätestens 24 Stunden vorher in den Einstellungen kündigst.",
+                ru: "7 дней бесплатно, затем \(yearly) в год. Продлевается автоматически, если не отменить в Настройках не позднее чем за 24 часа.",
+                es: "7 días gratis y luego \(yearly) al año. Se renueva automáticamente salvo que canceles en Ajustes al menos 24 horas antes.",
+                fr: "7 jours gratuits, puis \(yearly) par an. Renouvellement automatique sauf résiliation dans Réglages au moins 24 heures avant.")
         case .yearly:
             return L.t("\(yearly) a year. Renews automatically until you cancel in Settings.", "Yıllık \(yearly). Ayarlar'dan iptal edene kadar otomatik yenilenir.",
                 de: "\(yearly) pro Jahr. Verlängert sich automatisch, bis du in den Einstellungen kündigst.",
@@ -247,20 +249,25 @@ struct PaywallView: View {
         }
     }
 
+    /// What is paid when: nothing today, the yearly price on day 7. The store's own prices and currency.
     private var timeline: some View {
         HStack(alignment: .top, spacing: 8) {
-            step(L.t("Today", "Bugün"), L.t("Plus is active", "Plus açılır"), first: true)
+            step(L.t("Today", "Bugün"), L.t("Plus is active", "Plus açılır"), amount: zero, first: true)
             step(L.t("Day 5", "5. gün"), L.t("Reminder if allowed", "İzinle hatırlatma"))
-            step(L.t("Day 7", "7. gün"), L.t("Trial ends", "Deneme biter"))
+            step(L.t("Day 7", "7. gün"), L.t("First payment", "İlk ödeme"), amount: price(.yearly))
         }
         .card(padding: 14)
     }
 
-    private func step(_ title: String, _ detail: String, first: Bool = false) -> some View {
+    private func step(_ title: String, _ detail: String, amount: String? = nil, first: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Circle().fill(first ? Palette.saffron : Palette.line).frame(width: 10, height: 10)
             Text(title).font(Face.ui(14, weight: .bold)).foregroundStyle(Palette.ink)
             Text(detail).font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
+            if let amount {
+                Text(amount).font(Face.ui(14, weight: .bold)).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -269,6 +276,7 @@ struct PaywallView: View {
         let on = plan == p
         return Button {
             Haptic.tap()
+            if p != plan && !demo { Telemetry.record(.planSelected(p.funnelName)) }
             plan = p
         } label: {
             HStack(alignment: .center, spacing: 12) {
@@ -283,7 +291,7 @@ struct PaywallView: View {
                             ru: "\(perMonth) в месяц",
                             es: "\(perMonth) al mes",
                             fr: "\(perMonth) par mois"))
-                            .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
+                            .font(Face.ui(14, weight: .semibold)).foregroundStyle(Palette.turquoise)
                     }
                 }
                 Spacer()

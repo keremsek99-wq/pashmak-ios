@@ -247,6 +247,7 @@ struct FinishView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.requestReview) private var requestReview
     @State private var shown = false
+    @State private var offerReminder = false
 
     private var unit: CourseUnit? { Curriculum.units.first { $0.id == plan.unit } }
     private var unitDone: Bool { plan.closingLine != nil }
@@ -293,6 +294,7 @@ struct FinishView: View {
                     fr: "Séances cette semaine : \(min(model.progress.sessionsThisWeek(), 3)) sur 3. Un jour manqué ? Rien ne casse."))
                     .font(Face.ui(14, weight: .regular)).foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
+                if offerReminder { reminderOffer.transition(.opacity) }
                 Spacer()
             }
             .multilineTextAlignment(.center)
@@ -306,6 +308,45 @@ struct FinishView: View {
             withAnimation(Motion.pick(Motion.complete, reduce: reduceMotion)) { shown = true }
             askForRating()
         }
+        .task { await checkReminderOffer() }
+    }
+
+    /// Once per install, before the system has asked: a quiet offer of the re-glaze reminder,
+    /// so the permission prompt comes with a reason instead of right after a purchase.
+    private var reminderOffer: some View {
+        VStack(spacing: 8) {
+            Text(L.t("Want a reminder when tiles start to fade?", "Karolar solmaya başlayınca hatırlatayım mı?"))
+                .font(Face.ui(16, weight: .semibold)).foregroundStyle(Palette.ink)
+            Text(L.t("At most one reminder a day, and only when something is due. No streaks.",
+                     "Günde en fazla bir hatırlatma, yalnızca tekrar zamanı gelince. Seri sayacı yok."))
+                .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
+            HStack(spacing: 24) {
+                Button(L.t("Remind me", "Hatırlat")) { answerReminderOffer(true) }
+                Button(L.t("Not now", "Şimdi değil")) { answerReminderOffer(false) }
+            }
+            .buttonStyle(QuietButtonStyle())
+            .font(Face.ui(15, weight: .semibold))
+        }
+        .frame(maxWidth: .infinity)
+        .card(padding: 14)
+    }
+
+    private func checkReminderOffer() async {
+        #if DEBUG
+        guard Demo.screen == nil else { return }
+        #endif
+        let defaults = UserDefaults.standard
+        let undecided = await NotificationPermission.undecided()
+        guard ReminderOffer.shouldOffer(alreadyOffered: defaults.bool(forKey: ReminderOffer.defaultsKey),
+                                        remindersOn: model.progress.remindersOn,
+                                        permissionUndecided: undecided, unitDone: unitDone) else { return }
+        defaults.set(true, forKey: ReminderOffer.defaultsKey)
+        withAnimation(Motion.pick(Motion.complete, reduce: reduceMotion)) { offerReminder = true }
+    }
+
+    private func answerReminderOffer(_ yes: Bool) {
+        withAnimation(Motion.pick(Motion.complete, reduce: reduceMotion)) { offerReminder = false }
+        if yes { Task { await model.setReminders(true, source: FunnelNotif.lesson) } }
     }
 
     /// Apple's rating prompt after a finished unit, once per app version, after the celebration has played.

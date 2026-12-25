@@ -9,12 +9,14 @@ final class FunnelTests: XCTestCase {
                 "first_launch", "app_open", "onboarding_step", "onboarding_done", "lesson_step", "lesson_completed",
                 "free_limit_reached", "paywall_shown", "buy_tapped", "trial_started", "purchase_success",
                 "purchase_failed", "purchase_cancelled", "restore_tapped", "restore_success",
-                "reading_completed", "reglaze_done", "name_card_made"
+                "reading_completed", "reglaze_done", "name_card_made",
+                "paywall_closed", "plan_selected", "notif_allowed", "notif_denied"
             ]
         )
         XCTAssertEqual(FunnelSource.allowed, ["lesson", "reading", "settings", "onboarding"])
         XCTAssertEqual(FunnelOnboarding.allowed, ["word", "read", "why"])
         XCTAssertEqual(FunnelPlan.allowed, ["yearly", "monthly", "lifetime"])
+        XCTAssertEqual(FunnelNotif.allowed, ["lesson", "trial", "settings"])
     }
 
     func testPayloadCarriesOnlyCoarseDimensions() throws {
@@ -256,6 +258,48 @@ final class FunnelTests: XCTestCase {
         XCTAssertTrue(harness.store.memory.pending.allSatisfy { $0.lesson == nil })
     }
 
+    func testPaywallClosesAndPlanPicksAreOncePerPersonAndNotificationAnswersKeepWhereAsked() async {
+        let harness = Harness()
+        harness.transport.result = .retry
+        await harness.log.record(.paywallClosed(FunnelSource.lesson))
+        await harness.log.record(.paywallClosed(FunnelSource.lesson))
+        await harness.log.record(.paywallClosed("email"))
+        await harness.log.record(.paywallClosed(FunnelSource.settings))
+        await harness.log.record(.planSelected("monthly"))
+        await harness.log.record(.planSelected("monthly"))
+        await harness.log.record(.planSelected("weekly"))
+        await harness.log.record(.planSelected("lifetime"))
+        await harness.log.record(.notifAnswered(true, FunnelNotif.lesson))
+        await harness.log.record(.notifAnswered(false, FunnelNotif.trial))
+        await harness.log.record(.notifAnswered(true, "onboarding"))
+        await harness.log.record(FunnelEvent(name: "notif_denied"))
+
+        XCTAssertEqual(
+            harness.store.memory.pending.map(\.name),
+            ["paywall_closed", "paywall_closed", "plan_selected", "plan_selected", "notif_allowed", "notif_denied"]
+        )
+        XCTAssertEqual(harness.store.memory.pending.map(\.source), ["lesson", "settings", "monthly", "lifetime", "lesson", "trial"])
+        XCTAssertTrue(harness.store.memory.pending.allSatisfy { $0.lesson == nil })
+        XCTAssertEqual(harness.store.memory.paywallClosed, ["lesson", "settings"])
+        XCTAssertEqual(harness.store.memory.plansSelected, ["monthly", "lifetime"])
+    }
+
+    func testAMemorySavedBeforeTheNewerFieldsStillLoads() throws {
+        // As 1.2.0 saves it: no paywallClosed or plansSelected.
+        let old = """
+        {"firstLaunch":true,"appOpenDay":"2026-12-26","onboarding":true,"onboardingSteps":["word","read","why"],
+         "freeLimit":false,"lessons":[1,2],"paywallSources":["lesson"],"buyTapped":false,"steps":["1:meet1"],"pending":[]}
+        """
+        let memory = try JSONDecoder().decode(FunnelMemory.self, from: Data(old.utf8))
+        XCTAssertTrue(memory.firstLaunch)
+        XCTAssertEqual(memory.appOpenDay, "2026-12-26")
+        XCTAssertEqual(memory.lessons, [1, 2])
+        XCTAssertEqual(memory.paywallSources, ["lesson"])
+        XCTAssertEqual(memory.steps, ["1:meet1"])
+        XCTAssertEqual(memory.paywallClosed, [])
+        XCTAssertEqual(memory.plansSelected, [])
+    }
+
     func testUnknownNamesAndBadContextAreDropped() async {
         let harness = Harness()
         harness.transport.result = .retry
@@ -333,6 +377,8 @@ final class FunnelTests: XCTestCase {
         memory.paywallSources = ["settings", "lesson"]
         memory.buyTapped = true
         memory.steps = ["1:meet1", "1:win"]
+        memory.paywallClosed = ["lesson"]
+        memory.plansSelected = ["monthly"]
         memory.pending = [
             FunnelRecord(
                 name: "paywall_shown", version: "1.2.0", region: "DE", lang: "de",
