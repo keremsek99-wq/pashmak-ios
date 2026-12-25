@@ -47,6 +47,15 @@ struct StepRunner: View {
             }
         }
         .background(Palette.background.ignoresSafeArea())
+        .onAppear { noteStep() }
+        .onChange(of: index) { _, _ in noteStep() }
+    }
+
+    /// The step a learner reached in a free session, for the funnel counts. Re-glazes and readings send nothing.
+    private func noteStep() {
+        guard let lesson, FunnelLesson.tracksSteps(lesson.plan),
+              let key = FunnelStep.key(for: steps, at: index) else { return }
+        Telemetry.record(.lessonStep(FunnelLesson.number(for: lesson.plan), key))
     }
 
     @ViewBuilder private func stepView(_ step: Step, at position: Int) -> some View {
@@ -154,6 +163,9 @@ struct SessionView: View {
                            known: Curriculum.knownLetters(throughUnit: plan.unit - 1).union(sessionLetters),
                            lesson: lesson,
                            onFinish: {
+                               if FunnelLesson.tracksSteps(plan) {
+                                   Telemetry.record(.lessonStep(FunnelLesson.number(for: plan), FunnelStep.win))
+                               }
                                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { finished = true }
                            },
                            onClose: onClose)

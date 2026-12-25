@@ -1,0 +1,19 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "pashmak-funnel"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+# SUMMARY_TOKEN is a secret: `npx wrangler secret put SUMMARY_TOKEN`. Do not put it in this file.
+# database_id is filled in after `npx wrangler d1 create pashmak-funnel` (it is not a secret).
+[[d1_databases]]
+binding = "DB"
+database_name = "pashmak-funnel"
+database_id = "REPLACE_AFTER_D1_CREATE"
+migrations_dir = "migrations"

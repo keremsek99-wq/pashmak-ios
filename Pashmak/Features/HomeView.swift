@@ -20,6 +20,7 @@ struct HomeView: View {
 
     @State private var running: Destination?
     @State private var offer = PlusReturn<Destination>()
+    @State private var offerSource = FunnelSource.lesson
     @State private var reglazing = false
     @State private var nameCard = false
     @State private var settings = false
@@ -48,6 +49,11 @@ struct HomeView: View {
         if allowed {
             running = destination
         } else {
+            switch destination {
+            case .lesson: offerSource = FunnelSource.lesson
+            case .message: offerSource = FunnelSource.reading
+            }
+            Telemetry.record(.freeLimitReached)
             offer.present(destination)
         }
     }
@@ -92,7 +98,7 @@ struct HomeView: View {
             get: { offer.isPresented },
             set: { if !$0 { offer.close(unlocked: false) } }
         ), onDismiss: resumeAfterUnlock) {
-            PaywallView(context: .locked, onUnlock: { offer.close(unlocked: true) }) {
+            PaywallView(context: .locked, source: offerSource, onUnlock: { offer.close(unlocked: true) }) {
                 offer.close(unlocked: false)
             }
         }

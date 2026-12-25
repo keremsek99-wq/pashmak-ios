@@ -365,7 +365,7 @@ Politique de confidentialité : https://keremsek99-wq.github.io/pashmak-ios/pri
 
 ## Notes
 
-- Every description says the voices are AI-generated. From 1.2.0 the voices paragraph says all 112 readings are voiced (450 clips merged from audio/readings-1-1-201); the 1.1.0 text in App Store Connect still says the readings are text only, which is right for 1.1.0. Analytics is off (no TelemetryDeck ID), so no description mentions usage statistics.
+- Every description says the voices are AI-generated. From 1.2.0 the voices paragraph says all 112 readings are voiced (450 clips merged from audio/readings-1-1-201); the 1.1.0 text in App Store Connect still says the readings are text only, which is right for 1.1.0. From 1.2.0 the app sends anonymous funnel counts (no identifier); the privacy policy says so and the App Privacy label already declares Product Interaction (not linked, analytics). No description needs to change: progress still stays on the iPhone.
 - What's New texts: `AppStore/whats-new.json` (1.1.0 as submitted, 1.2.0 draft).
 - From 1.2.0 the interface and course text are in all six listing languages (en, tr, de, ru, es, fr), so no description mentions an English interface. Until 1.2.0 is live, the German and Russian listings should keep the "interface is English" line, and Spanish and French should not go live.
 - Words already in the name or subtitle are not repeated in keywords; Apple indexes them from there.

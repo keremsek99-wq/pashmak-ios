@@ -44,8 +44,12 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>TelemetryDeckAppID</key>
-	<string>$(TELEMETRYDECK_APP_ID)</string>
+	<!-- Anonymous funnel counts (telemetry-worker/README.md). Empty turns sending off. -->
+	<key>PashmakFunnelEndpoint</key>
+	<string>https://pashmak-funnel.ilmek-oyun.workers.dev/e</string>
+	<!-- DEBUG builds send nothing unless this is true. -->
+	<key>PashmakFunnelDebug</key>
+	<false/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>NotoNaskhArabic.ttf</string>

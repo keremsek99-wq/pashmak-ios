@@ -86,7 +86,7 @@ struct NameCardView: View {
         updated.nameInPersian = persian.trimmingCharacters(in: .whitespaces)
         if updated != model.progress {
             if updated.nameInPersian != model.progress.nameInPersian && !updated.nameInPersian.isEmpty {
-                Analytics.signal("name_card_made")
+                Telemetry.record(.nameCardMade)
             }
             model.progress = updated
         }

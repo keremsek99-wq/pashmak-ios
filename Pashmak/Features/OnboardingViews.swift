@@ -15,7 +15,6 @@ struct FirstWordView: View {
             introContent.lessonViewport(alignment: .center)
             Button(joined ? L.t("Continue", "Devam") : L.t("Drop the tiles in", "Karoları yerleştir")) {
                 if joined {
-                    Analytics.signal("first_word_read", ["source": "demo"])
                     onDone()
                 } else {
                     Haptic.join()

@@ -8,10 +8,6 @@ struct PashmakApp: App {
     @StateObject private var store = Store()
     @StateObject private var speaker = Speaker()
 
-    init() {
-        Analytics.start()
-    }
-
     var body: some Scene {
         WindowGroup {
             entry
@@ -20,10 +16,12 @@ struct PashmakApp: App {
                 .environmentObject(speaker)
                 .tint(Palette.turquoise)
                 .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Telemetry.noteActive() }
                     if phase == .active && store.phase != .loading && store.phase != .purchasing {
                         Task { await store.refresh() }
                     }
                 }
+                .onAppear { Telemetry.noteActive() }
         }
     }
 
@@ -58,11 +56,16 @@ struct RootView: View {
                 } else {
                     switch stage ?? .firstWord {
                     case .firstWord:
-                        FirstWordView { stage = .why }
+                        FirstWordView {
+                            Telemetry.record(.onboardingStep(FunnelOnboarding.read))
+                            stage = .why
+                        }
+                        .onAppear { Telemetry.record(.onboardingStep(FunnelOnboarding.word)) }
                     case .why:
                         ReasonView { reason in
                             model.finishOnboarding(reason)
                         }
+                        .onAppear { Telemetry.record(.onboardingStep(FunnelOnboarding.why)) }
                     }
                 }
             }

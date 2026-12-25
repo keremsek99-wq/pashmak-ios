@@ -63,7 +63,7 @@ struct DemoRoot: View {
         case "start": FirstWordView {}
         case "firstword": FirstWordView(startJoined: true) {}
         case "why": ReasonView { _ in }
-        case "paywall": PaywallView(context: .onboarding) {}
+        case "paywall": PaywallView(context: .onboarding, source: FunnelSource.onboarding) {}
         case "meet": MeetLetterStep(char: "پ", known: Curriculum.knownLetters(throughUnit: 4).union(["خ", "گ"])) {}
         case "pick": PickLetterStep(target: "پ", known: Curriculum.knownLetters(throughUnit: 5)) { _ in }
         case "build": BuildWordStep(word: Curriculum.units[1].words[0], known: Curriculum.knownLetters(throughUnit: 2), startPlaced: 2) {}

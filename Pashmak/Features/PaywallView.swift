@@ -13,11 +13,14 @@ struct PaywallView: View {
     enum Context { case onboarding, locked }
 
     let context: Context
+    /// Where the offer was opened from, for the funnel counts (FunnelSource).
+    let source: String
     private let onClose: () -> Void
     private let onUnlock: () -> Void
 
-    init(context: Context, onUnlock: (() -> Void)? = nil, onClose: @escaping () -> Void) {
+    init(context: Context, source: String, onUnlock: (() -> Void)? = nil, onClose: @escaping () -> Void) {
         self.context = context
+        self.source = source
         self.onUnlock = onUnlock ?? onClose
         self.onClose = onClose
     }
@@ -138,7 +141,7 @@ struct PaywallView: View {
             guard !didAppear else { return }
             didAppear = true
             if !demo { store.beginOffer() }
-            Analytics.signal("paywall_view", ["context": context == .onboarding ? "onboarding" : "locked"])
+            if !demo { Telemetry.record(.paywallShown(source)) }
         }
         .onChange(of: store.hasPlus) { _, unlocked in
             // Only the visible offer may act on a verified purchase, restore or
@@ -180,6 +183,7 @@ struct PaywallView: View {
             Button(store.hasPlus ? L.t("You have Plus", "Plus açık") : ctaTitle) {
                 guard !demo else { return }
                 let selected = plan
+                if store.canBuy(selected) { Telemetry.record(.buyTapped(selected.funnelName)) }
                 Task { if !didClose { await store.buy(selected) } }
             }
             .buttonStyle(PrimaryButtonStyle())

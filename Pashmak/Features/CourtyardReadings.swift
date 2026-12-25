@@ -185,7 +185,6 @@ struct ReadingSessionView: View {
             reply = replaying ? model.progress.replyPractice(for: passage) : nil
             let warmUp = StepPlanner.warmUp(items)
             steps = warmUp + [.message(passage)]
-            Analytics.signal(replaying ? "reading_replay" : "reading_start", ["reading": passage.id])
         }
         .onChange(of: store.hasPlus) { _, _ in
             if !finished && !permitted { onClose() }
