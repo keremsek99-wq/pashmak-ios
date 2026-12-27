@@ -5,6 +5,7 @@ import PashmakKit
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var store: Store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Destination: Identifiable {
         case lesson(SessionPlan)
@@ -21,6 +22,7 @@ struct HomeView: View {
     @State private var running: Destination?
     @State private var offer = PlusReturn<Destination>()
     @State private var offerSource = FunnelSource.lesson
+    @State private var renewalAsked = UserDefaults.standard.bool(forKey: TrialRenewal.askedKey)
     @State private var reglazing = false
     @State private var nameCard = false
     @State private var settings = false
@@ -67,6 +69,10 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if let week = store.freeWeek,
+                   TrialRenewal.shouldAsk(willRenew: week.willRenew, alreadyAsked: renewalAsked) {
+                    renewalCard(week)
+                }
                 if model.nowruzSeason { nowruzCard }
                 board
                 if !model.dueReviews.isEmpty { reglazeCard }
@@ -106,6 +112,49 @@ struct HomeView: View {
         .sheet(isPresented: $settings) { SettingsView() }
         .sheet(item: $letterSheet) { item in LetterSheet(char: item.char) }
         .sheet(isPresented: $model.showNowruz) { NowruzView() }
+    }
+
+    /// Once, when the free week's renewal is off: when Plus ends, that nothing will be charged,
+    /// and an optional question with fixed answers. No offer, no link back to the plans.
+    private func renewalCard(_ week: Store.FreeWeekState) -> some View {
+        let date = week.ends.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: L.language.rawValue)))
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(L.t("Plus stays on until \(date)", "Plus \(date) tarihine kadar açık",
+                de: "Plus bleibt bis zum \(date) aktiv",
+                ru: "Plus работает до \(date)",
+                es: "Plus sigue activo hasta el \(date)",
+                fr: "Plus reste actif jusqu’au \(date)"))
+                .font(Face.ui(16, weight: .bold)).foregroundStyle(Palette.ink)
+            Text(L.t("Renewal is off, so nothing will be charged. If you have a moment: what made you turn it off?",
+                     "Yenileme kapalı, ücret alınmayacak. Bir dakikan varsa: yenilemeyi neden kapattın?"))
+                .font(Face.ui(13, weight: .regular)).foregroundStyle(Palette.ink2)
+            ForEach(TrialRenewal.reasons, id: \.self) { reason in
+                Button(reasonTitle(reason)) { answerRenewal(reason) }
+                    .buttonStyle(QuietButtonStyle())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Button(L.t("Skip", "Geç")) { answerRenewal(TrialRenewal.skip) }
+                .buttonStyle(QuietButtonStyle())
+                .opacity(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 14)
+    }
+
+    private func reasonTitle(_ reason: String) -> String {
+        switch reason {
+        case "price": return L.t("Too expensive", "Çok pahalı")
+        case "time": return L.t("No time to use it", "Kullanmaya vaktim yok")
+        case "fit": return L.t("Not what I expected", "Beklediğim gibi değil")
+        case "trying": return L.t("I was only trying it", "Sadece denemek istedim")
+        default: return L.t("I'll decide before it ends", "Bitmeden karar vereceğim")
+        }
+    }
+
+    private func answerRenewal(_ reason: String) {
+        UserDefaults.standard.set(true, forKey: TrialRenewal.askedKey)
+        Telemetry.record(.cancelReason(reason))
+        withAnimation(Motion.pick(Motion.complete, reduce: reduceMotion)) { renewalAsked = true }
     }
 
     private var nowruzCard: some View {

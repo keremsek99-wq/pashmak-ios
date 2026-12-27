@@ -71,10 +71,12 @@ Same list as `FunnelEvent.allowedNames` in `PashmakKit/Sources/PashmakKit/Funnel
 - `paywall_shown`, `paywall_closed` (require `source`: `lesson`, `reading`, `settings` or `onboarding`; closed means closed without buying)
 - `plan_selected` (a plan picked other than the one already selected), `buy_tapped`, `trial_started`, `purchase_success` (require `source`: `yearly`, `monthly` or `lifetime`)
 - `notif_allowed`, `notif_denied` (the answer to the system notification prompt; require `source`: `lesson`, `trial` or `settings`)
+- `trial_renewal_off` (the app saw a free week with renewal off; requires `source`: `d0`–`d6`, the day of the week when the app saw it, not necessarily the day it was turned off)
+- `cancel_reason` (the optional answer to why renewal was turned off; requires `source`: `price`, `time`, `fit`, `trying`, `later` or `skip`)
 - `purchase_failed`, `purchase_cancelled`, `restore_tapped`, `restore_success`
 - `reading_completed`, `reglaze_done`, `name_card_made`
 
-On the phone, `first_launch`, `onboarding_done`, `free_limit_reached`, each `onboarding_step`, each session number and each `lesson_step` (per session and step) are queued once per install, and so are `paywall_shown` and `paywall_closed` per source, `plan_selected` per plan and `buy_tapped`. These count people, not openings. The system asks about notifications once per install, so `notif_allowed` / `notif_denied` come at most once too. `app_open` is queued once per UTC day. The others are queued every time. Erasing progress does not reset the once-per-install flags.
+On the phone, `first_launch`, `onboarding_done`, `free_limit_reached`, each `onboarding_step`, each session number and each `lesson_step` (per session and step) are queued once per install, and so are `paywall_shown` and `paywall_closed` per source, `plan_selected` per plan and `buy_tapped`. These count people, not openings. The system asks about notifications once per install, so `notif_allowed` / `notif_denied` come at most once too. `trial_renewal_off` and `cancel_reason` are kept once per install. `app_open` is queued once per UTC day. The others are queued every time. Erasing progress does not reset the once-per-install flags.
 
 ## Deploy
 

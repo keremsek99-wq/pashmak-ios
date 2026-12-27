@@ -292,4 +292,15 @@ T = {
     "Je te préviens quand des carreaux commencent à pâlir" + NB + "?"),
 "Remind me": ("Erinnern", "Напоминать", "Avísame", "Me prévenir"),
 "Not now": ("Nicht jetzt", "Не сейчас", "Ahora no", "Pas maintenant"),
+"Renewal is off, so nothing will be charged. If you have a moment: what made you turn it off?": (
+    "Die Verlängerung ist aus, es wird nichts berechnet. Wenn du kurz Zeit hast: Warum hast du sie ausgeschaltet?",
+    "Продление выключено, оплата не спишется. Если есть минутка: почему вы его выключили?",
+    "La renovación está desactivada, así que no se cobrará nada. Si tienes un momento: ¿por qué la desactivaste?",
+    "Le renouvellement est désactivé, rien ne sera facturé. Si tu as un instant" + NB + ": pourquoi l’as-tu désactivé" + NB + "?"),
+"Too expensive": ("Zu teuer", "Слишком дорого", "Demasiado caro", "Trop cher"),
+"No time to use it": ("Keine Zeit dafür", "Нет времени заниматься", "No tengo tiempo para usarla", "Pas le temps de l’utiliser"),
+"Not what I expected": ("Nicht, was ich erwartet habe", "Ожидания не оправдались", "No es lo que esperaba", "Pas ce que j’attendais"),
+"I was only trying it": ("Ich wollte es nur ausprobieren", "Просто хотелось попробовать", "Solo quería probarla", "Je voulais juste essayer"),
+"I'll decide before it ends": ("Ich entscheide vor dem Ende", "Решу до конца пробной недели", "Decidiré antes de que termine", "Je déciderai avant la fin"),
+"Skip": ("Überspringen", "Пропустить", "Omitir", "Passer"),
 }

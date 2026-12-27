@@ -71,6 +71,11 @@ r'7 days free, then \(yearly) a year. Renews automatically unless you cancel in 
     ru=r'7 дней бесплатно, затем \(yearly) в год. Продлевается автоматически, если не отменить в Настройках не позднее чем за 24 часа.',
     es=r'7 días gratis y luego \(yearly) al año. Se renueva automáticamente salvo que canceles en Ajustes al menos 24 horas antes.',
     fr=r'7 jours gratuits, puis \(yearly) par an. Renouvellement automatique sauf résiliation dans Réglages au moins 24 heures avant.'),
+r'Plus stays on until \(date)': dict(
+    de=r'Plus bleibt bis zum \(date) aktiv',
+    ru=r'Plus работает до \(date)',
+    es=r'Plus sigue activo hasta el \(date)',
+    fr=r'Plus reste actif jusqu’au \(date)'),
 r'\(letters) of 32 letters set so far. Your yearly plan starts on day 7 at \(price).': dict(
     de=r'Schon \(letters) von 32 Buchstaben sitzen. Dein Jahresplan beginnt an Tag 7 für \(price).',
     ru=r'Выучено букв: \(letters) из 32. Годовой план начнётся на 7-й день, цена — \(price).',

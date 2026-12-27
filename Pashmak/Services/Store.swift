@@ -1,6 +1,7 @@
 import StoreKit
 import SwiftUI
 import UserNotifications
+import PashmakKit
 
 /// Pashmak Plus with StoreKit 2, no server. The yearly plan carries the 7-day free trial as an
 /// introductory offer set up in App Store Connect. Prices shown are always the store's own.
@@ -32,6 +33,16 @@ final class Store: ObservableObject {
     @Published private(set) var trialEligible = false
     @Published private(set) var phase: Phase = .loading
     @Published private(set) var restoring = false
+
+    /// The free week as StoreKit reports it: when it ends and whether it will renew.
+    /// Nil outside a free week. `day` counts from 0 on the purchase day.
+    struct FreeWeekState: Equatable {
+        let ends: Date
+        let willRenew: Bool
+        let day: Int
+    }
+
+    @Published private(set) var freeWeek: FreeWeekState?
 
     var lessonAccess: Bool {
         #if DEBUG
@@ -100,6 +111,7 @@ final class Store: ObservableObject {
             repeat {
                 self.refreshAgain = false
                 var plan: Plan?
+                var yearlyGroup: String?
                 for await entitlement in Transaction.currentEntitlements {
                     guard case .verified(let t) = entitlement, t.revocationDate == nil,
                           !t.isUpgraded, let p = Plan(rawValue: t.productID) else { continue }
@@ -108,10 +120,15 @@ final class Store: ObservableObject {
                     if let exp = t.expirationDate, exp <= Date(), !(await Store.inGracePeriod(t)) { continue }
                     // Keep subscription management available if lifetime also exists.
                     if plan == nil || p != .lifetime { plan = p }
+                    if p == .yearly { yearlyGroup = t.subscriptionGroupID }
                 }
+                var week: FreeWeekState?
+                if let yearlyGroup { week = await Store.freeWeekState(group: yearlyGroup) }
                 guard !self.refreshAgain else { continue }
                 self.activePlan = plan
                 self.hasPlus = plan != nil
+                self.freeWeek = week
+                self.noteFreeWeek(week)
                 if self.hasPlus && self.phase == .pending { self.phase = .ready }
             } while self.refreshAgain
             self.refreshTask = nil
@@ -124,6 +141,32 @@ final class Store: ObservableObject {
         guard let group = t.subscriptionGroupID,
               let statuses = try? await Product.SubscriptionInfo.status(for: group) else { return false }
         return statuses.contains { $0.state == .inGracePeriod }
+    }
+
+    private static func freeWeekState(group: String, now: Date = Date()) async -> FreeWeekState? {
+        guard let statuses = try? await Product.SubscriptionInfo.status(for: group) else { return nil }
+        for status in statuses where status.state == .subscribed {
+            guard case .verified(let t) = status.transaction, t.productID == Plan.yearly.rawValue,
+                  isFreeWeek(t), let ends = t.expirationDate, ends > now,
+                  case .verified(let renewal) = status.renewalInfo else { continue }
+            return FreeWeekState(ends: ends, willRenew: renewal.willAutoRenew,
+                                 day: TrialRenewal.day(start: t.purchaseDate, now: now))
+        }
+        return nil
+    }
+
+    private static func isFreeWeek(_ t: StoreKit.Transaction) -> Bool {
+        if #available(iOS 17.2, *) { return t.offer?.type == .introductory }
+        return t.offerType == .introductory
+    }
+
+    /// Renewal off in the free week: count it once, and drop the day-5 reminder, which quotes a payment
+    /// that will no longer happen. Turned back on: the reminder returns.
+    private func noteFreeWeek(_ week: FreeWeekState?) {
+        guard let week else { return }
+        FreeWeek.renewalOff = !week.willRenew
+        if !week.willRenew { Telemetry.record(.trialRenewalOff(day: week.day)) }
+        Task { await TrialReminder.sync() }
     }
 
     /// The yearly plan's currency format at zero, for "Today" on the free-week timeline.
