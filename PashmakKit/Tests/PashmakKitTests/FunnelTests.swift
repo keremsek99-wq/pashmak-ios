@@ -10,13 +10,16 @@ final class FunnelTests: XCTestCase {
                 "free_limit_reached", "paywall_shown", "buy_tapped", "trial_started", "purchase_success",
                 "purchase_failed", "purchase_cancelled", "restore_tapped", "restore_success",
                 "reading_completed", "reglaze_done", "name_card_made",
-                "paywall_closed", "plan_selected", "notif_allowed", "notif_denied"
+                "paywall_closed", "plan_selected", "notif_allowed", "notif_denied",
+                "trial_renewal_off", "cancel_reason"
             ]
         )
         XCTAssertEqual(FunnelSource.allowed, ["lesson", "reading", "settings", "onboarding"])
         XCTAssertEqual(FunnelOnboarding.allowed, ["word", "read", "why"])
         XCTAssertEqual(FunnelPlan.allowed, ["yearly", "monthly", "lifetime"])
         XCTAssertEqual(FunnelNotif.allowed, ["lesson", "trial", "settings"])
+        XCTAssertEqual(FunnelRenewal.days, ["d0", "d1", "d2", "d3", "d4", "d5", "d6"])
+        XCTAssertEqual(FunnelRenewal.reasons, ["price", "time", "fit", "trying", "later", "skip"])
     }
 
     func testPayloadCarriesOnlyCoarseDimensions() throws {
@@ -284,6 +287,22 @@ final class FunnelTests: XCTestCase {
         XCTAssertEqual(harness.store.memory.plansSelected, ["monthly", "lifetime"])
     }
 
+    func testRenewalOffAndItsReasonAreCountedOncePerPerson() async {
+        let harness = Harness()
+        harness.transport.result = .retry
+        await harness.log.record(.trialRenewalOff(day: 0))
+        await harness.log.record(.trialRenewalOff(day: 3))
+        await harness.log.record(.trialRenewalOff(day: 9))
+        await harness.log.record(.cancelReason("email"))
+        await harness.log.record(.cancelReason("later"))
+        await harness.log.record(.cancelReason("price"))
+
+        XCTAssertEqual(harness.store.memory.pending.map(\.name), ["trial_renewal_off", "cancel_reason"])
+        XCTAssertEqual(harness.store.memory.pending.map(\.source), ["d0", "later"])
+        XCTAssertTrue(harness.store.memory.renewalOff)
+        XCTAssertTrue(harness.store.memory.cancelReason)
+    }
+
     func testAMemorySavedBeforeTheNewerFieldsStillLoads() throws {
         // As 1.2.0 saves it: no paywallClosed or plansSelected.
         let old = """
@@ -298,6 +317,8 @@ final class FunnelTests: XCTestCase {
         XCTAssertEqual(memory.steps, ["1:meet1"])
         XCTAssertEqual(memory.paywallClosed, [])
         XCTAssertEqual(memory.plansSelected, [])
+        XCTAssertFalse(memory.renewalOff)
+        XCTAssertFalse(memory.cancelReason)
     }
 
     func testUnknownNamesAndBadContextAreDropped() async {

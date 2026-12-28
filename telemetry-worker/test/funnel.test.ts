@@ -13,7 +13,7 @@ const base = {
   day: "2026-12-26",
 };
 
-test("the allow-list is the twenty-two Pashmak events", () => {
+test("the allow-list is the twenty-four Pashmak events", () => {
   assert.deepEqual(EVENT_NAMES, [
     "first_launch",
     "app_open",
@@ -37,6 +37,29 @@ test("the allow-list is the twenty-two Pashmak events", () => {
     "plan_selected",
     "notif_allowed",
     "notif_denied",
+    "trial_renewal_off",
+    "cancel_reason",
+  ]);
+});
+
+test("renewal off keeps the day it was seen and the reason keeps one of the fixed answers", () => {
+  const parsed = parseBatch({
+    events: [
+      { ...base, name: "trial_renewal_off", source: "d0" },
+      { ...base, name: "cancel_reason", source: "later" },
+      { ...base, name: "cancel_reason", source: "skip" },
+      { ...base, name: "trial_renewal_off", source: "d7" },
+      { ...base, name: "trial_renewal_off" },
+      { ...base, name: "cancel_reason", source: "too pricey" },
+      { ...base, name: "cancel_reason", source: "price", lesson: 3 },
+    ],
+  });
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.deepEqual(parsed.events, [
+    { ...base, name: "trial_renewal_off", lesson: 0, source: "d0" },
+    { ...base, name: "cancel_reason", lesson: 0, source: "later" },
+    { ...base, name: "cancel_reason", lesson: 0, source: "skip" },
   ]);
 });
 

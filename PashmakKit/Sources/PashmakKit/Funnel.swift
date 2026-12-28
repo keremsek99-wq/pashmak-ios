@@ -20,7 +20,8 @@ public struct FunnelEvent: Equatable, Sendable {
         "free_limit_reached", "paywall_shown", "buy_tapped", "trial_started", "purchase_success",
         "purchase_failed", "purchase_cancelled", "restore_tapped", "restore_success",
         "reading_completed", "reglaze_done", "name_card_made",
-        "paywall_closed", "plan_selected", "notif_allowed", "notif_denied"
+        "paywall_closed", "plan_selected", "notif_allowed", "notif_denied",
+        "trial_renewal_off", "cancel_reason"
     ]
 
     public static let firstLaunch = FunnelEvent(name: "first_launch")
@@ -74,6 +75,16 @@ public struct FunnelEvent: Equatable, Sendable {
     /// A plan the learner picked on the paywall, other than the one already selected (FunnelPlan).
     public static func planSelected(_ plan: String) -> FunnelEvent {
         FunnelEvent(name: "plan_selected", source: plan)
+    }
+
+    /// The app saw a free week whose renewal is off, by the day of the week it saw it (FunnelRenewal.days).
+    public static func trialRenewalOff(day: Int) -> FunnelEvent {
+        FunnelEvent(name: "trial_renewal_off", source: "d\(day)")
+    }
+
+    /// The learner's answer to "what made you turn off renewal?" (FunnelRenewal.reasons).
+    public static func cancelReason(_ reason: String) -> FunnelEvent {
+        FunnelEvent(name: "cancel_reason", source: reason)
     }
 
     /// The answer to the system notification prompt, by where it was asked (FunnelNotif).
@@ -153,6 +164,12 @@ public enum FunnelOnboarding {
 /// The plan names sent with `buy_tapped`, `plan_selected`, `trial_started` and `purchase_success`.
 public enum FunnelPlan {
     public static let allowed: Set<String> = ["yearly", "monthly", "lifetime"]
+}
+
+/// Sources for a free week with renewal off: the day the app saw it, and the answer to why.
+public enum FunnelRenewal {
+    public static let days: Set<String> = Set((0...6).map { "d\($0)" })
+    public static let reasons: Set<String> = Set(TrialRenewal.reasons + [TrialRenewal.skip])
 }
 
 /// Where the system notification prompt was asked: the reminder offer after a session (`lesson`),
@@ -308,13 +325,16 @@ public struct FunnelMemory: Codable, Equatable, Sendable {
     public var paywallClosed: [String] = []
     /// Plans picked on the paywall: once per person and plan.
     public var plansSelected: [String] = []
+    /// A free week with renewal off was seen, and the reason question answered: once per person each.
+    public var renewalOff = false
+    public var cancelReason = false
     public var pending: [FunnelRecord] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case firstLaunch, appOpenDay, onboarding, onboardingSteps, freeLimit, lessons, paywallSources,
-             buyTapped, steps, paywallClosed, plansSelected, pending
+             buyTapped, steps, paywallClosed, plansSelected, renewalOff, cancelReason, pending
     }
 
     /// A memory saved by an older build has no entry for the newer fields. Keep what it has,
@@ -332,6 +352,8 @@ public struct FunnelMemory: Codable, Equatable, Sendable {
         steps = try c.decodeIfPresent([String].self, forKey: .steps) ?? []
         paywallClosed = try c.decodeIfPresent([String].self, forKey: .paywallClosed) ?? []
         plansSelected = try c.decodeIfPresent([String].self, forKey: .plansSelected) ?? []
+        renewalOff = try c.decodeIfPresent(Bool.self, forKey: .renewalOff) ?? false
+        cancelReason = try c.decodeIfPresent(Bool.self, forKey: .cancelReason) ?? false
         pending = try c.decodeIfPresent([FunnelRecord].self, forKey: .pending) ?? []
     }
 }
@@ -527,6 +549,16 @@ public actor FunnelLog {
             guard let raw = event.source, FunnelPlan.allowed.contains(raw) else { return nil }
             if memory.plansSelected.contains(raw) { return nil }
             memory.plansSelected.append(raw)
+            lesson = nil
+            source = raw
+        case "trial_renewal_off":
+            guard let raw = event.source, FunnelRenewal.days.contains(raw), !memory.renewalOff else { return nil }
+            memory.renewalOff = true
+            lesson = nil
+            source = raw
+        case "cancel_reason":
+            guard let raw = event.source, FunnelRenewal.reasons.contains(raw), !memory.cancelReason else { return nil }
+            memory.cancelReason = true
             lesson = nil
             source = raw
         case "notif_allowed", "notif_denied":

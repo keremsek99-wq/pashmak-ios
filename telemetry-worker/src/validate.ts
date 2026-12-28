@@ -22,6 +22,8 @@ export const EVENT_NAMES = [
   "plan_selected",
   "notif_allowed",
   "notif_denied",
+  "trial_renewal_off",
+  "cancel_reason",
 ] as const;
 
 /** Where a paywall was opened from (paywall_shown, paywall_closed). */
@@ -32,6 +34,10 @@ export const ONBOARDING_STEPS = ["word", "read", "why"] as const;
 export const PLANS = ["yearly", "monthly", "lifetime"] as const;
 /** Where the system notification prompt was asked (notif_allowed, notif_denied). */
 export const NOTIF_SOURCES = ["lesson", "trial", "settings"] as const;
+/** The free-week day the app saw renewal off (trial_renewal_off). */
+export const RENEWAL_DAYS = ["d0", "d1", "d2", "d3", "d4", "d5", "d6"] as const;
+/** The fixed answers to why renewal was turned off (cancel_reason). */
+export const CANCEL_REASONS = ["price", "time", "fit", "trying", "later", "skip"] as const;
 /** Keep in step with FunnelStep in Funnel.swift: a step kind with its round, or a step a session has once. */
 export const STEP = /^(?:(?:meet|pick|build|read|review)[1-9]|line|message|win)$/;
 /** lesson_step is sent for the free sessions only (units 1 and 2, three sessions each). */
@@ -50,6 +56,8 @@ const PLAN_SET = new Set<string>(PLANS);
 const PLAN_EVENTS = new Set<string>(["buy_tapped", "plan_selected", "trial_started", "purchase_success"]);
 const NOTIF_SET = new Set<string>(NOTIF_SOURCES);
 const NOTIF_EVENTS = new Set<string>(["notif_allowed", "notif_denied"]);
+const RENEWAL_SET = new Set<string>(RENEWAL_DAYS);
+const REASON_SET = new Set<string>(CANCEL_REASONS);
 const ENV_SET = new Set<string>(ENVS);
 const VERSION = /^[0-9A-Za-z._-]{1,20}$/;
 const REGION = /^[A-Z]{2}$/;
@@ -137,6 +145,8 @@ function sourceSet(name: string): Set<string> | null {
   if (name === "onboarding_step") return ONBOARDING_SET;
   if (PLAN_EVENTS.has(name)) return PLAN_SET;
   if (NOTIF_EVENTS.has(name)) return NOTIF_SET;
+  if (name === "trial_renewal_off") return RENEWAL_SET;
+  if (name === "cancel_reason") return REASON_SET;
   return null;
 }
 

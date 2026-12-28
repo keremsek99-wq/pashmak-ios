@@ -55,4 +55,20 @@ final class TrialWeekTests: XCTestCase {
         XCTAssertFalse(ReminderOffer.shouldOffer(alreadyOffered: false, remindersOn: false, permissionUndecided: false, unitDone: false))
         XCTAssertFalse(ReminderOffer.shouldOffer(alreadyOffered: false, remindersOn: false, permissionUndecided: true, unitDone: true))
     }
+
+    func testFreeWeekDayIsElapsedDaysCappedAtSix() {
+        let start = at("2027-01-10T15:00:00Z")
+        XCTAssertEqual(TrialRenewal.day(start: start, now: start), 0)
+        XCTAssertEqual(TrialRenewal.day(start: start, now: at("2027-01-11T14:59:00Z")), 0)
+        XCTAssertEqual(TrialRenewal.day(start: start, now: at("2027-01-11T15:00:00Z")), 1)
+        XCTAssertEqual(TrialRenewal.day(start: start, now: at("2027-01-30T09:00:00Z")), 6)
+        XCTAssertEqual(TrialRenewal.day(start: start, now: at("2027-01-09T09:00:00Z")), 0)
+    }
+
+    func testTheRenewalQuestionIsAskedOnceAndOnlyWhenRenewalIsOff() {
+        XCTAssertTrue(TrialRenewal.shouldAsk(willRenew: false, alreadyAsked: false))
+        XCTAssertFalse(TrialRenewal.shouldAsk(willRenew: false, alreadyAsked: true))
+        XCTAssertFalse(TrialRenewal.shouldAsk(willRenew: true, alreadyAsked: false))
+        XCTAssertEqual(TrialRenewal.reasons, ["price", "time", "fit", "trying", "later"])
+    }
 }

@@ -33,6 +33,7 @@ enum FreeWeek {
     private static let startKey = "pashmak.trial.start"
     private static let priceKey = "pashmak.trial.price"
     private static let lettersKey = "pashmak.trial.letters"
+    private static let renewalOffKey = "pashmak.trial.renewalOff"
 
     static var start: Date? {
         let seconds = UserDefaults.standard.double(forKey: startKey)
@@ -44,6 +45,12 @@ enum FreeWeek {
     static var letters: Int {
         get { UserDefaults.standard.integer(forKey: lettersKey) }
         set { UserDefaults.standard.set(newValue, forKey: lettersKey) }
+    }
+
+    /// Set from StoreKit on every refresh during the free week.
+    static var renewalOff: Bool {
+        get { UserDefaults.standard.bool(forKey: renewalOffKey) }
+        set { UserDefaults.standard.set(newValue, forKey: renewalOffKey) }
     }
 
     static func save(start: Date, price: String) {
@@ -73,8 +80,17 @@ enum TrialReminder {
         await schedule()
     }
 
+    /// Follows the renewal switch: with renewal off there is no payment to remind about.
+    static func sync() async {
+        if FreeWeek.renewalOff {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        } else if FreeWeek.start != nil, await NotificationPermission.allowed() {
+            await schedule()
+        }
+    }
+
     private static func schedule() async {
-        guard let start = FreeWeek.start, let price = FreeWeek.price, !price.isEmpty,
+        guard !FreeWeek.renewalOff, let start = FreeWeek.start, let price = FreeWeek.price, !price.isEmpty,
               let fire = TrialWeek.reminderDate(start: start, now: Date()) else { return }
         let letters = FreeWeek.letters
         let content = UNMutableNotificationContent()

@@ -42,3 +42,21 @@ public enum ReminderOffer {
         !alreadyOffered && !remindersOn && permissionUndecided && !unitDone
     }
 }
+
+/// A free week whose renewal the learner turned off. Plus stays on until the week ends and nothing is
+/// charged. The app says so once, and asks why, with fixed answers and a skip. Nothing else changes.
+public enum TrialRenewal {
+    public static let askedKey = "pashmak.trialRenewal.asked"
+    /// The answers to "what made you turn off renewal?", in the order shown. No free text.
+    public static let reasons = ["price", "time", "fit", "trying", "later"]
+    public static let skip = "skip"
+
+    /// Day of the free week by elapsed time: 0 on the purchase day, at most 6.
+    public static func day(start: Date, now: Date) -> Int {
+        max(0, min(6, Int(now.timeIntervalSince(start) / 86_400)))
+    }
+
+    public static func shouldAsk(willRenew: Bool, alreadyAsked: Bool) -> Bool {
+        !willRenew && !alreadyAsked
+    }
+}
